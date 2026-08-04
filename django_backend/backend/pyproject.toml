@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "django-backend"
+version = "0.1.0"
+description = "Django API backend for React application"
+requires-python = ">=3.10"
+dependencies = [
+    "django>=5.0",
+    "djangorestframework",
+    "django-cors-headers",
+]
+
+[project.optional-dependencies]
+dev = [
+    "black",
+    "ruff",
+]
+
+[tool.ruff]
+line-length = 88
+exclude = [
+    ".git",
+    "node_modules",
+    "venv",
+    ".venv",
+    "migrations",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.uv]
+package = false
