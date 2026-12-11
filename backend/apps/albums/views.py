@@ -1,6 +1,7 @@
 from django.shortcuts import get_object_or_404
 from rest_framework.response import Response
 from rest_framework import status, viewsets
+from ..users.permissions import IsAdminRoleOrReadOnly
 from ..albums.models import Album
 from ..albums.serializers import AlbumSerializer
 
@@ -8,6 +9,8 @@ class AlbumViewSet(viewsets.ModelViewSet):
     """
     Album standard actions
     """
+
+    permission_classes = [IsAdminRoleOrReadOnly]
 
     queryset = Album.objects.all()
     serializer_class = AlbumSerializer

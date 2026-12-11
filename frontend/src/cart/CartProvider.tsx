@@ -1,0 +1,75 @@
+import { ReactNode, useEffect, useMemo, useState } from 'react';
+import { CartContext, CartContextValue, CartItem, MAX_QUANTITY } from './CartContext';
+
+const STORAGE_KEY = 'cart';
+
+function loadItems(): CartItem[] {
+    try {
+        const items = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
+        return Array.isArray(items) ? items : [];
+    } catch {
+        return [];
+    }
+}
+
+const isSame = (a: CartItem, b: CartItem) => a.photoId === b.photoId && a.size === b.size;
+
+/** Keeps the cart in the browser, so it works without an account and survives reloads. */
+function CartProvider({ children }: { children: ReactNode }) {
+    const [storedItems, setItems] = useState(loadItems);
+    const [prices, setPrices] = useState<Map<string, number> | null>(null);
+    const [pricesError, setPricesError] = useState('');
+
+    useEffect(() => {
+        fetch('/api/orders/sizes/')
+            .then((response) => {
+                if (!response.ok) throw new Error();
+                return response.json();
+            })
+            .then((sizes: { size: string; price: string }[]) =>
+                setPrices(new Map(sizes.map(({ size, price }) => [size, Number(price)]))),
+            )
+            .catch(() => setPricesError('Could not load the prices. Please reload the page.'));
+    }, []);
+
+    useEffect(() => {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(storedItems));
+        } catch {
+            // Storage is blocked or full: the cart still works until the page is closed.
+        }
+    }, [storedItems]);
+
+    const value = useMemo<CartContextValue>(() => {
+        // Skip sizes that are no longer sold.
+        const items = prices ? storedItems.filter((item) => prices.has(item.size)) : storedItems;
+        return {
+            items,
+            prices,
+            pricesError,
+            count: items.reduce((sum, item) => sum + item.quantity, 0),
+            total: items.reduce((sum, item) => sum + (prices?.get(item.size) ?? 0) * item.quantity, 0),
+            addPhoto: (photo, size) => {
+                const added: CartItem = { photoId: Number(photo.id), name: photo.name, url: photo.url, size, quantity: 1 };
+                setItems((current) =>
+                    current.some((item) => isSame(item, added))
+                        ? current.map((item) =>
+                            isSame(item, added) ? { ...item, quantity: Math.min(item.quantity + 1, MAX_QUANTITY) } : item)
+                        : [...current, added],
+                );
+            },
+            setQuantity: (target, quantity) =>
+                setItems((current) =>
+                    current
+                        .map((item) => (isSame(item, target) ? { ...item, quantity: Math.min(quantity, MAX_QUANTITY) } : item))
+                        .filter((item) => item.quantity > 0),
+                ),
+            removePhotos: (photoIds) => setItems((current) => current.filter((item) => !photoIds.includes(item.photoId))),
+            clear: () => setItems([]),
+        };
+    }, [storedItems, prices, pricesError]);
+
+    return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+}
+
+export default CartProvider;

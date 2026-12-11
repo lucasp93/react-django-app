@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from ..albums.models import Album
 
@@ -7,6 +8,9 @@ class Photo(models.Model):
     featured = models.BooleanField(default=False)
     url = models.URLField(max_length=200, unique=False)
     album = models.ForeignKey(Album, on_delete=models.CASCADE, related_name="photos")
+    favorited_by = models.ManyToManyField(
+        settings.AUTH_USER_MODEL, related_name="favorite_photos", blank=True
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

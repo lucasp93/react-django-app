@@ -1,57 +1,64 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import Box from "@mui/material/Box";
 import NavBar from "../components/NavBar";
 import PhotoGallery from "../components/PhotoGallery";
 import AlbumGallery from "../components/AlbumGallery";
 import AppFooter from "../components/AppFooter";
 import Contact from "../pages/Contact";
-import UserPage from "../pages/UserPage";
-import UserEdit from "../pages/UserEdit";
-import AlbumPage from './AlbumPage';
-import AlbumEdit from './AlbumEdit';
-import PhotoPage from './PhotoPage';
-import PhotoEdit from './PhotoEdit';
 import AlbumPhotosPage from './AlbumPhotosPage';
+import AdminUsers from './AdminUsers';
+import AdminAlbums from './AdminAlbums';
+import AdminPhotos from './AdminPhotos';
+import AdminOrders from './AdminOrders';
+import AlbumCreate from './AlbumCreate';
+import PhotoCreate from './PhotoCreate';
+import Checkout from './Checkout';
+import Experiences from './Experiences';
+import FavoritesPage from './FavoritesPage';
+import Testimonials from './Testimonials';
+import Login from './Login';
+import Register from './Register';
+import AuthProvider from '../auth/AuthProvider';
+import CartProvider from '../cart/CartProvider';
+import RequireAdmin from '../auth/RequireAdmin';
+import RequireLogin from '../auth/RequireLogin';
 
 function Home() {
     return (
         <Router>
-            <Box 
-                sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    minHeight: '100vh', // force the container to fill the screen
-                    width: '100%'
-                }}
-            >
+            <AuthProvider>
+            <CartProvider>
+            <div className="flex min-h-screen flex-col">
                 <NavBar />
-                {/* This box grows to push the footer to the bottom */}
-                <Box 
-                    component="main" 
-                    sx={{ 
-                        flexGrow: 1,
-                        display: 'flex',
-                        alignItems: 'center', // Center gallery vertically in the middle
-                        justifyContent: 'center',
-                        width: '100%',
-                        py: 4 // Optional: adds some space 
-                    }}
-                >   
+                {/* Grows to push the footer to the bottom */}
+                <main className="mx-auto flex w-full max-w-384 grow flex-col items-center px-3 py-6 sm:px-6">   
                     <Routes>
                         <Route path='/' element={<PhotoGallery />} />
-                        <Route path='/users' element={<UserPage />} />
-                        <Route path='/users/edit/:id' element={<UserEdit />} />
-                        <Route path='/albums' element={<AlbumPage />} />
-                        <Route path='/albums/edit/:id' element={<AlbumEdit />} />
+                        <Route path='/login' element={<Login />} />
+                        <Route path='/register' element={<Register />} />
+                        <Route element={<RequireAdmin />}>
+                            <Route path='/admin/users' element={<AdminUsers />} />
+                            <Route path='/admin/albums' element={<AdminAlbums />} />
+                            <Route path='/admin/photos' element={<AdminPhotos />} />
+                            <Route path='/admin/orders' element={<AdminOrders />} />
+                            <Route path='/albums/new' element={<AlbumCreate />} />
+                            <Route path='/albums/:album_id/photos/new' element={<PhotoCreate />} />
+                        </Route>
+                        <Route element={<RequireLogin />}>
+                            <Route path='/favorites' element={<FavoritesPage />} />
+                        </Route>
+                        <Route path='/checkout' element={<Checkout />} />
                         <Route path='/contact' element={<Contact />} />
-                        <Route path='/photos' element={<PhotoPage />} />
-                        <Route path='/photos/edit/:id' element={<PhotoEdit />} />
+                        <Route path='/info/experiences' element={<Experiences />} />
+                        <Route path='/info/testimonials' element={<Testimonials />} />
                         <Route path='/portfolio/:event' element={<AlbumGallery />} />
+                        <Route path='/albums' element={<AlbumGallery />} />
                         <Route path='/albums/:album_id' element={<AlbumPhotosPage />} />
                     </Routes>
-                </Box>
+                </main>
                 <AppFooter name="React Python App" />
-            </Box>
+            </div>
+            </CartProvider>
+            </AuthProvider>
         </Router>
     )
 }

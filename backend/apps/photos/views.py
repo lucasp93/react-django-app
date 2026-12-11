@@ -1,6 +1,9 @@
-from django.shortcuts import get_object_or_404
+from django.db.models import Exists, OuterRef
 from rest_framework.response import Response
 from rest_framework import status, viewsets
+from rest_framework.decorators import action
+from rest_framework.permissions import IsAuthenticated
+from ..users.permissions import IsAdminRoleOrReadOnly
 from ..photos.models import Photo
 from ..photos.serializers import PhotoSerializer
 
@@ -9,11 +12,17 @@ class PhotoViewSet(viewsets.ModelViewSet):
     Photo standard actions
     """
 
+    permission_classes = [IsAdminRoleOrReadOnly]
+
     queryset = Photo.objects.all()
     serializer_class = PhotoSerializer
 
     def get_queryset(self):
-        queryset = Photo.objects.all().order_by('id')
+        # user_id is None for anonymous visitors, which matches no favorite.
+        favorites = Photo.favorited_by.through.objects.filter(
+            photo_id=OuterRef('pk'), user_id=self.request.user.pk
+        )
+        queryset = Photo.objects.annotate(is_favorite=Exists(favorites)).order_by('id')
         album_id = self.request.query_params.get('album_id')
         featured = self.request.query_params.get('featured')
         if album_id:
@@ -21,6 +30,26 @@ class PhotoViewSet(viewsets.ModelViewSet):
         if featured:
             queryset = queryset.filter(featured=featured)
         return queryset
+
+    @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated])
+    def favorites(self, request):
+        """
+        Photos the current user marked as favorite
+        """
+        photos = self.get_queryset().filter(is_favorite=True)
+        return Response(self.get_serializer(photos, many=True).data)
+
+    @action(detail=True, methods=['put', 'delete'], permission_classes=[IsAuthenticated])
+    def favorite(self, request, pk=None):
+        """
+        Mark (PUT) or unmark (DELETE) a photo as favorite for the current user
+        """
+        photo = self.get_object()
+        if request.method == 'PUT':
+            photo.favorited_by.add(request.user)
+        else:
+            photo.favorited_by.remove(request.user)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     #@action(detail=False, methods=['get'])
     def list(self, request):

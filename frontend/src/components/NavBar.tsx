@@ -1,19 +1,18 @@
 import * as React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import AppBar from '@mui/material/AppBar';
-import Box from '@mui/material/Box';
 import Toolbar from '@mui/material/Toolbar';
 import IconButton from '@mui/material/IconButton';
-import Typography from '@mui/material/Typography';
 import Menu from '@mui/material/Menu';
 import MenuIcon from '@mui/icons-material/Menu';
-import Container from '@mui/material/Container';
 import Avatar from '@mui/material/Avatar';
 import Button from '@mui/material/Button';
 import Tooltip from '@mui/material/Tooltip';
 import MenuItem from '@mui/material/MenuItem';
 import CameraIcon from '@mui/icons-material/Camera';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
+import { useAuth } from '../auth/AuthContext';
+import CartButton from '../cart/CartButton';
 
 // 1. FIXED DATA STRUCTURE: Items are now objects with labels and paths
 const pages = [
@@ -37,8 +36,6 @@ const pages = [
     { label: 'Contact', path: '/contact' }
 ];
 
-const settings = ['Users', 'Albums', 'Photos', 'Logout'];
-
 const NavMenu = ({ page }: { page: typeof pages[0] }) => {
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const navigate = useNavigate();
@@ -55,19 +52,13 @@ const NavMenu = ({ page }: { page: typeof pages[0] }) => {
     };
 
     return (
-        <Box
-            onMouseLeave={handleClose}
-            sx={{ display: 'inline-block' }}
-        >
+        <div onMouseLeave={handleClose}>
             <Button
                 onMouseEnter={handleOpen}
-                onClick={() => {
-                    if (!page.items) {
-                        handleNavigate(page.path);
-                    }
-                }}
+                // Touch screens and keyboards have no hover: open the submenu on click too.
+                onClick={(event) => (page.items ? handleOpen(event) : handleNavigate(page.path))}
                 endIcon={page.items ? <KeyboardArrowDownIcon /> : null}
-                sx={{ my: 2, color: 'white', display: 'flex', textTransform: 'none' }}
+                className="normal-case text-white"
             >
                 {page.label}
             </Button>
@@ -77,13 +68,13 @@ const NavMenu = ({ page }: { page: typeof pages[0] }) => {
                     open={Boolean(anchorEl)}
                     onClose={handleClose}
                     // 2. Added onMouseEnter to Paper to keep menu open while moving mouse
-                    sx={{ pointerEvents: 'none' }}
+                    className="pointer-events-none"
                     slotProps={{
                         paper: {
                             onMouseEnter: () => setAnchorEl(anchorEl),
-                            sx: { pointerEvents: 'auto', mt: 1.5 }
+                            className: 'pointer-events-auto mt-1'
                         },
-                        backdrop: { sx: { display: 'none' } }
+                        backdrop: { className: 'hidden' }
                     }}
                     anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
                     transformOrigin={{ vertical: 'top', horizontal: 'left' }}
@@ -93,12 +84,12 @@ const NavMenu = ({ page }: { page: typeof pages[0] }) => {
                             key={item.label}
                             onClick={() => handleNavigate(item.path)}
                         >
-                            <Typography sx={{ textAlign: 'center' }}>{item.label}</Typography>
+                            {item.label}
                         </MenuItem>
                     ))}
                 </Menu>
             )}
-        </Box>
+        </div>
     );
 };
 
@@ -106,6 +97,11 @@ function NavBar() {
     const [anchorElNav, setAnchorElNav] = React.useState<null | HTMLElement>(null);
     const [anchorElUser, setAnchorElUser] = React.useState<null | HTMLElement>(null);
     const navigate = useNavigate();
+    const { user, isAdmin, logout } = useAuth();
+
+    const settings = !user
+        ? ['Login']
+        : [...(isAdmin ? ['Users', 'Albums', 'Photos', 'Orders'] : []), 'Favorites', 'Logout'];
 
     const handleOpenNavMenu = (event: React.MouseEvent<HTMLElement>) => setAnchorElNav(event.currentTarget);
     const handleOpenUserMenu = (event: React.MouseEvent<HTMLElement>) => setAnchorElUser(event.currentTarget);
@@ -113,57 +109,65 @@ function NavBar() {
     const handleCloseUserMenu = () => setAnchorElUser(null);
 
     return (
-        <AppBar position="static">
-            <Container maxWidth="xl">
-                <Toolbar disableGutters>
-                    <CameraIcon sx={{ display: { xs: 'none', md: 'flex' }, mr: 1 }} />
-                    <Typography
+        <div className="mx-auto w-full max-w-384 px-3 pt-3 sm:px-6 sm:pt-4">
+            <AppBar position="static" className="rounded-lg shadow-lg">
+                <Toolbar className="px-3 sm:px-5">
+                    <IconButton component={Link} to="/" aria-label="Home" color="inherit" className="mr-1">
+                        <CameraIcon />
+                    </IconButton>
+                    {/* <Typography
                         variant="h6"
                         component="div"
                         onClick={() => navigate('/')}
                         sx={{ mr: 2, display: { xs: 'none', md: 'flex' }, fontFamily: 'monospace', fontWeight: 700, letterSpacing: '.3rem', color: 'inherit', textDecoration: 'none', cursor: 'pointer' }}>
                         Home
-                    </Typography>
+                    </Typography> */}
 
-                    <Box sx={{ flexGrow: 1, display: { xs: 'flex', md: 'none' } }}>
-                        <IconButton size="large" onClick={handleOpenNavMenu} color="inherit"><MenuIcon /></IconButton>
-                        <Menu anchorEl={anchorElNav} open={Boolean(anchorElNav)} onClose={handleCloseNavMenu} sx={{ display: { xs: 'block', md: 'none' } }}>
-                            {pages.map((page) => (
+                    <div className="flex grow md:hidden">
+                        <IconButton size="large" aria-label="Open menu" onClick={handleOpenNavMenu} color="inherit"><MenuIcon /></IconButton>
+                        <Menu anchorEl={anchorElNav} open={Boolean(anchorElNav)} onClose={handleCloseNavMenu} className="md:hidden">
+                            {/* No hover submenus on phones: list their items directly. */}
+                            {pages.flatMap((page) => page.items ?? [page]).map((page) => (
                                 <MenuItem key={page.label} onClick={() => { handleCloseNavMenu(); navigate(page.path); }}>
-                                    <Typography sx={{ textAlign: "center" }}>{page.label}</Typography>
+                                    {page.label}
                                 </MenuItem>
                             ))}
                         </Menu>
-                    </Box>
+                    </div>
 
-                    <Box sx={{ flexGrow: 1, display: { xs: 'none', md: 'flex' } }}>
+                    <div className="hidden grow md:flex">
                         {pages.map((page) => (
                             <NavMenu key={page.label} page={page} />
                         ))}
-                    </Box>
+                    </div>
 
-                    <Box sx={{ flexGrow: 0 }}>
+                    <div className="flex items-center gap-3">
+                        <CartButton />
                         <Tooltip title="Open settings">
-                            <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
-                                <Avatar alt="User" src="/static/images/avatar/2.jpg" />
+                            <IconButton onClick={handleOpenUserMenu} className="p-0">
+                                <Avatar alt={user?.username ?? 'Guest'}>{user?.username.charAt(0).toUpperCase()}</Avatar>
                             </IconButton>
                         </Tooltip>
-                        <Menu sx={{ mt: '45px' }} anchorEl={anchorElUser} open={Boolean(anchorElUser)} onClose={handleCloseUserMenu} anchorOrigin={{ vertical: 'top', horizontal: 'right' }} transformOrigin={{ vertical: 'top', horizontal: 'right' }}>
+                        <Menu className="mt-12" anchorEl={anchorElUser} open={Boolean(anchorElUser)} onClose={handleCloseUserMenu} anchorOrigin={{ vertical: 'top', horizontal: 'right' }} transformOrigin={{ vertical: 'top', horizontal: 'right' }}>
                             {settings.map((setting) => (
                                 <MenuItem key={setting} onClick={() => {
                                     handleCloseUserMenu();
-                                    if (setting === 'Users') navigate('/users');
-                                    if (setting === 'Albums') navigate('/albums');
-                                    if (setting === 'Photos') navigate('/photos');
+                                    if (setting === 'Users') navigate('/admin/users');
+                                    if (setting === 'Albums') navigate('/admin/albums');
+                                    if (setting === 'Photos') navigate('/admin/photos');
+                                    if (setting === 'Orders') navigate('/admin/orders');
+                                    if (setting === 'Favorites') navigate('/favorites');
+                                    if (setting === 'Login') navigate('/login');
+                                    if (setting === 'Logout') logout().finally(() => navigate('/'));
                                 }}>
-                                    <Typography sx={{ textAlign: "center" }}>{setting}</Typography>
+                                    {setting}
                                 </MenuItem>
                             ))}
                         </Menu>
-                    </Box>
+                    </div>
                 </Toolbar>
-            </Container>
-        </AppBar>
+            </AppBar>
+        </div>
     );
 }
 

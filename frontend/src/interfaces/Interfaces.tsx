@@ -4,8 +4,10 @@ export interface Photo {
     album?: number | string;
     name: string;
     author: string;
-    featured: string;
-    url: string;    
+    featured: boolean;
+    url: string;
+    /** Whether the logged-in user marked it as favorite. */
+    is_favorite?: boolean;
 }
 
 export interface Album {
@@ -20,6 +22,33 @@ export interface User {
     username: string;
     role: string;
     email: string;
+    first_name?: string;
+    last_name?: string;
+    phone?: string;
+}
+
+export interface OrderItem {
+    id: number;
+    photo: number | null;
+    photo_name: string;
+    photo_url: string;
+    size: string;
+    unit_price: string;
+    quantity: number;
+    subtotal: string;
+}
+
+export interface Order {
+    id: number;
+    /** Such as ORD-12. */
+    number: string;
+    first_name: string;
+    last_name: string;
+    email: string;
+    phone: string;
+    total: string;
+    created_at: string;
+    items: OrderItem[];
 }
 
 export interface FormProps {

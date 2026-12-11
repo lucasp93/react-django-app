@@ -1,9 +1,7 @@
-import { Container } from '@mui/material';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import 'swiper/css';
 import 'swiper/css/navigation';
-import 'swiper/css/pagination';
-import { Navigation, Pagination, Mousewheel, Keyboard } from 'swiper/modules';
+import { Navigation, Mousewheel, Keyboard } from 'swiper/modules';
 import PhotoGalleryItem from '../components/PhotoGalleryItem';
 
 function PhotoGallery() {
@@ -19,7 +17,7 @@ function PhotoGallery() {
     ];
 
     return (
-        <Container maxWidth="xl" sx={{ py: 8 }}>
+        <div className="w-full">
             <Swiper 
                 cssMode={false}
                 navigation={true}
@@ -30,23 +28,22 @@ function PhotoGallery() {
                 modules={[Navigation, Mousewheel, Keyboard]}
                 // Responsive breakpoints
                 breakpoints={{
-                    0: { slidesPerView: 1, spaceBetween: 10 },
-                    600: { slidesPerView: 2, spaceBetween: 20 },
-                    900: { slidesPerView: 3, spaceBetween: 30 },
-                    1200: { slidesPerView: 4, spaceBetween: 40 },
-                    1366: { slidesPerView: 4, spaceBetween: 40 },
-                    1920: { slidesPerView: 5, spaceBetween: 50 },
+                    0: { slidesPerView: 1, spaceBetween: 16 },
+                    600: { slidesPerView: 2, spaceBetween: 24 },
+                    900: { slidesPerView: 3, spaceBetween: 24 },
+                    1200: { slidesPerView: 4, spaceBetween: 24 },
+                    1920: { slidesPerView: 5, spaceBetween: 24 },
                 }}
-                style={{ width: '100%', height: 'auto' }}
+                className="rounded-lg [--swiper-navigation-color:white] [&_.swiper-navigation-icon]:drop-shadow-[0_0_3px_black]"
             >
                 { photos.map((photo) => (
                     <SwiperSlide key={photo.id}>
                         {/* Reuse existing GalleryItem component */}
-                        <PhotoGalleryItem imageUrl={photo.url} name={photo.name} />
+                        <PhotoGalleryItem imageUrl={photo.url} name={photo.name} portrait />
                     </SwiperSlide>
                 ))}
             </Swiper>
-        </Container>
+        </div>
     );
 }
 
