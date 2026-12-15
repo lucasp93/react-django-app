@@ -1,0 +1,48 @@
+import '@testing-library/jest-dom';
+import { cleanup, configure } from '@testing-library/react';
+import { format } from 'node:util';
+import { resetApi, unexpectedRequests } from './api';
+
+configure({ asyncUtilTimeout: 15000 });
+
+class ResizeObserverStub {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+}
+
+let consoleProblems: string[] = [];
+
+beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    window.history.replaceState(null, '', '/');
+
+    Object.assign(window, { ResizeObserver: ResizeObserverStub, scrollTo: jest.fn() });
+    window.matchMedia = (query: string) =>
+        ({
+            matches: false,
+            media: query,
+            onchange: null,
+            addListener() {},
+            removeListener() {},
+            addEventListener() {},
+            removeEventListener() {},
+            dispatchEvent: () => false,
+        }) as MediaQueryList;
+
+    resetApi();
+
+    // A React warning is a bug too. A test that expects one can spy on the console itself.
+    consoleProblems = [];
+    const record = (...args: unknown[]) => void consoleProblems.push(format(...args));
+    jest.spyOn(console, 'error').mockImplementation(record);
+    jest.spyOn(console, 'warn').mockImplementation(record);
+});
+
+afterEach(() => {
+    cleanup();
+    expect(consoleProblems).toEqual([]);
+    // Components catch failed requests, so an unexpected one would go unnoticed.
+    expect(unexpectedRequests()).toEqual([]);
+});

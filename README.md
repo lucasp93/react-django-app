@@ -3,8 +3,10 @@
 Website for a photographer, with a React frontend and a Django REST API.
 
 - **Visitors** can browse albums by event, read about the sessions, send a message through the contact form, and order photo prints without an account.
-- **Registered users** can also save favorite photos, and their details are filled in when they order.
-- **Admins** can manage users, albums and photos, and look up the orders received.
+- **Registered users** can also save favorite photos and see the orders they made, and their details are filled in when they order.
+- **Admins** can manage users, albums and photos, look up the orders received and update their status, and see order and sales statistics.
+
+Anyone with an account can change a forgotten or known password through a link sent by email. Sessions close after 30 minutes without activity, and 5 wrong passwords in a row lock an account for 15 minutes.
 
 ## Tech stack
 
@@ -13,6 +15,7 @@ Website for a photographer, with a React frontend and a Django REST API.
 | Frontend | React 19, TypeScript, Vite, Material UI, Tailwind CSS |
 | Backend | Python, Django, Django REST Framework, Uvicorn |
 | Database | PostgreSQL |
+| Tests | pytest, Jest, Testing Library |
 
 ## Structure
 
@@ -41,7 +44,7 @@ cd backend
 uv sync
 uv run python manage.py migrate
 uv run python manage.py createsuperuser
-uv run uvicorn core.asgi:application --reload
+uv run uvicorn core.asgi:application --reload --no-proxy-headers
 ```
 
 **2. Frontend**, at http://localhost:5173
@@ -52,17 +55,34 @@ npm ci
 npm run dev
 ```
 
+Give `createsuperuser` an email that you can read: it is where the link to change that password is sent.
+
 Open http://localhost:5173 and log in with the account you created: `createsuperuser` gives it the admin role. The site starts empty, so add the first album and photos from the user menu in the header.
 
-To send real emails, see [Environment variables](backend/README.md#environment-variables).
+Without SMTP, emails, including the links to change a password, are printed in the backend terminal. To send real emails, see [Environment variables](backend/README.md#environment-variables).
+
+## After pulling changes
+
+```bash
+# In backend/
+uv sync
+uv run python manage.py migrate
+
+# In frontend/
+npm ci
+```
+
+Don't skip `migrate`: login fails while a column of the `users` table is missing.
 
 ## Checking your changes
 
 ```bash
 # In backend/
-uv run python manage.py test apps.users.tests apps.photos.tests apps.contact.tests apps.orders.tests
+uv run pytest
 
 # In frontend/
+npm test
+npm run test:types
 npm run lint
 npm run build
 ```
@@ -74,8 +94,16 @@ The current settings are for local development only. At a minimum, in `backend/c
 - Read `SECRET_KEY` and the database credentials from the environment, with new values.
 - Set `DEBUG = False` and fill in `ALLOWED_HOSTS`.
 - Replace `CORS_ALLOW_ALL_ORIGINS` with the list of allowed sites.
+- With several worker processes, set up a shared cache in `CACHES`: the rate limits are counted in the memory of each process.
 
-Also replace the sample reviews and rating in `frontend/src/pages/Testimonials.tsx`.
+Also:
+
+- Set `FRONTEND_URL` to the public HTTPS address and configure SMTP, or the links to change a password won't work. Without SMTP they would also be printed in the server's log, where whoever reads it could use them.
+- Serve the website and `/api` from the same address, as Vite's proxy is only for development. Answer the other paths, such as `/reset-password/confirm`, with `index.html`.
+- Behind a reverse proxy, set up [client addresses](backend/README.md#client-addresses), or all visitors will share one rate limit.
+- Run `uv run python manage.py migrate` on the production database.
+
+Also replace the sample reviews and rating in `frontend/src/pages/Testimonials.tsx`, and the sample photo and text in `frontend/src/pages/AboutMe.tsx`.
 
 ## License
 

@@ -3,7 +3,7 @@ from rest_framework.response import Response
 from rest_framework import status, viewsets
 from ..users.permissions import IsAdminRoleOrReadOnly
 from ..albums.models import Album
-from ..albums.serializers import AlbumSerializer
+from ..albums.serializers import AlbumFilterSerializer, AlbumSerializer
 
 class AlbumViewSet(viewsets.ModelViewSet):
     """
@@ -17,7 +17,9 @@ class AlbumViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         queryset = Album.objects.all().order_by('id')
-        event = self.request.query_params.get('event')
+        filters = AlbumFilterSerializer(data=self.request.query_params.dict())
+        filters.is_valid(raise_exception=True)
+        event = filters.validated_data.get('event')
         if event:
             queryset = queryset.filter(event=event)
         return queryset

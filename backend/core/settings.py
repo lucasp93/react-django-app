@@ -58,6 +58,9 @@ INSTALLED_APPS = [
 AUTH_USER_MODEL = "users.User"
 
 REST_FRAMEWORK = {
+    # Rate limits identify clients by the address of their connection. Never by
+    # X-Forwarded-For, which the client can write. See "Client addresses" in the README.
+    "NUM_PROXIES": 0,
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "apps.users.authentication.ExpiringTokenAuthentication",
     ],
@@ -65,11 +68,26 @@ REST_FRAMEWORK = {
         # These are public and send email: keep them from being abused.
         "contact": "10/hour",
         "orders": "20/hour",
+        "password_reset": "10/hour",
+        "password_reset_account": "5/hour",
     },
 }
 
-# How long a login token stays valid before the user has to log in again.
+# Every password login goes through this backend, which applies the lockout.
+AUTHENTICATION_BACKENDS = ["apps.users.backends.LockoutBackend"]
+# After this many wrong passwords in a row, the account cannot log in for AUTH_LOCKOUT.
+AUTH_MAX_FAILED_LOGINS = 5
+AUTH_LOCKOUT = timedelta(minutes=15)
+
+# A session closes after this long without activity.
+# Also in frontend/src/auth/inactivity.ts, which closes it in the browser.
+AUTH_IDLE_TIMEOUT = timedelta(minutes=30)
+# And this long after the login, however active it is.
 AUTH_TOKEN_TTL = timedelta(days=7)
+
+# The same inactivity limit for the Django admin site, which uses cookie sessions.
+SESSION_COOKIE_AGE = int(AUTH_IDLE_TIMEOUT.total_seconds())
+SESSION_SAVE_EVERY_REQUEST = True
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -162,7 +180,7 @@ EMAIL_HOST = os.getenv("EMAIL_HOST", "")
 EMAIL_BACKEND = (
     "django.core.mail.backends.smtp.EmailBackend"
     if EMAIL_HOST
-    else "django.core.mail.backends.console.EmailBackend"
+    else "core.email_backend.ReadableConsoleBackend"
 )
 EMAIL_PORT = int(os.getenv("EMAIL_PORT") or 587)
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
@@ -171,6 +189,11 @@ EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "").lower() == "true"
 EMAIL_USE_SSL = os.getenv("EMAIL_USE_SSL", "").lower() == "true"
 EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL") or "webmaster@localhost"
+
+# The address of the website, for the links in emails.
+FRONTEND_URL = (os.getenv("FRONTEND_URL") or "http://localhost:5173").rstrip("/")
+# How long a link to change the password works, in seconds.
+PASSWORD_RESET_TIMEOUT = 60 * 60
 
 # The photographer's inbox: where contact form messages are delivered.
 CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "")

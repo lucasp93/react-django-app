@@ -1,4 +1,4 @@
-const TOKEN_KEY = 'auth_token';
+export const TOKEN_KEY = 'auth_token';
 
 /** Fired when the backend rejects the stored token, so the app can log out. */
 export const SESSION_EXPIRED_EVENT = 'auth:session-expired';
@@ -15,7 +15,8 @@ export async function apiFetch(input: string, init: RequestInit = {}): Promise<R
 
     const response = await fetch(input, { ...init, headers });
 
-    if (response.status === 401 && token) {
+    // Not if another login replaced the token meanwhile: the new session is still valid.
+    if (response.status === 401 && token && token === getToken()) {
         clearToken();
         window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
     }

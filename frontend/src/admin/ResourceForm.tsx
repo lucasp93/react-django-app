@@ -11,6 +11,7 @@ import Select from '@mui/material/Select';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { apiFetch, errorMessage } from '../auth/api';
+import PasswordField from '../components/PasswordField';
 import { FieldConfig, FieldValues, ResourceItem } from './types';
 
 interface ResourceFormProps {
@@ -126,16 +127,30 @@ function ResourceForm({
             );
         }
 
-        const isPassword = field.type === 'password';
+        if (field.type === 'password') {
+            return (
+                <PasswordField
+                    label={item ? `New ${field.label.toLowerCase()} (optional)` : field.label}
+                    size="small"
+                    fullWidth
+                    required={!item}
+                    disabled={disabled}
+                    autoComplete="new-password"
+                    value={value}
+                    onChange={(e) => setValue(field.name, e.target.value)}
+                />
+            );
+        }
+
         return (
             <TextField
-                label={isPassword && item ? `New ${field.label.toLowerCase()} (optional)` : field.label}
+                label={field.label}
                 type={field.type ?? 'text'}
                 size="small"
                 fullWidth
-                required={isPassword ? !item : field.required}
+                required={field.required}
                 disabled={disabled}
-                autoComplete={isPassword ? 'new-password' : 'off'}
+                autoComplete="off"
                 value={value}
                 onChange={(e) => setValue(field.name, e.target.value)}
             />

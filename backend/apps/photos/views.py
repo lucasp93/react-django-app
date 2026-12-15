@@ -5,7 +5,7 @@ from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from ..users.permissions import IsAdminRoleOrReadOnly
 from ..photos.models import Photo
-from ..photos.serializers import PhotoSerializer
+from ..photos.serializers import PhotoFilterSerializer, PhotoSerializer
 
 class PhotoViewSet(viewsets.ModelViewSet):
     """
@@ -23,11 +23,15 @@ class PhotoViewSet(viewsets.ModelViewSet):
             photo_id=OuterRef('pk'), user_id=self.request.user.pk
         )
         queryset = Photo.objects.annotate(is_favorite=Exists(favorites)).order_by('id')
-        album_id = self.request.query_params.get('album_id')
-        featured = self.request.query_params.get('featured')
-        if album_id:
+        # A plain dict without empty values: in a QueryDict, a missing boolean reads as False.
+        params = {key: value for key, value in self.request.query_params.dict().items() if value}
+        filters = PhotoFilterSerializer(data=params)
+        filters.is_valid(raise_exception=True)
+        album_id = filters.validated_data.get('album_id')
+        featured = filters.validated_data.get('featured')
+        if album_id is not None:
             queryset = queryset.filter(album_id=album_id)
-        if featured:
+        if featured is not None:
             queryset = queryset.filter(featured=featured)
         return queryset
 

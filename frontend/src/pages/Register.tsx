@@ -7,8 +7,26 @@ import Paper from '@mui/material/Paper';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useAuth } from '../auth/AuthContext';
+import { errorMessage } from '../auth/api';
+import PasswordField from '../components/PasswordField';
 
 type FieldErrors = Record<string, string[]>;
+
+const API_FIELDS = ['username', 'email', 'password'];
+
+/** Puts each API error in its field, and those that belong to none above the form. */
+function toFormErrors(data: unknown): FieldErrors {
+    const errors: FieldErrors = {};
+    const others: Record<string, unknown> = {};
+    for (const [field, value] of Object.entries(data && typeof data === 'object' ? data : {})) {
+        if (API_FIELDS.includes(field)) errors[field] = [value].flat().map(String);
+        else others[field] = value;
+    }
+    if (Object.keys(others).length || !Object.keys(errors).length) {
+        errors.form = [errorMessage(others, 'Could not create the account.')];
+    }
+    return errors;
+}
 
 function Register() {
     const { user, loading } = useAuth();
@@ -43,7 +61,7 @@ function Register() {
                 navigate('/login', { state: { registered: true, from } });
                 return;
             }
-            setErrors(await response.json().catch(() => ({ form: ['Could not create the account.'] })));
+            setErrors(toFormErrors(await response.json().catch(() => null)));
         } catch {
             setErrors({ form: ['Could not reach the server. Please try again.'] });
         } finally {
@@ -66,8 +84,8 @@ function Register() {
                 {errors.form && <Alert severity="error">{errors.form.join(' ')}</Alert>}
                 <TextField label="Username" autoComplete="username" autoFocus required fullWidth {...fieldProps('username')} />
                 <TextField label="Email" type="email" autoComplete="email" required fullWidth {...fieldProps('email')} />
-                <TextField label="Password" type="password" autoComplete="new-password" required fullWidth {...fieldProps('password')} />
-                <TextField label="Confirm password" type="password" autoComplete="new-password" required fullWidth {...fieldProps('confirmPassword')} />
+                <PasswordField label="Password" autoComplete="new-password" required fullWidth {...fieldProps('password')} />
+                <PasswordField label="Confirm password" autoComplete="new-password" required fullWidth {...fieldProps('confirmPassword')} />
                 <Button type="submit" variant="contained" disabled={submitting} fullWidth>Sign up</Button>
                 <Typography variant="body2" className="text-center">
                     Already have an account?{' '}

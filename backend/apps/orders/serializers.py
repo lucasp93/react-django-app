@@ -20,7 +20,26 @@ class OrderSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Order
-        fields = ["id", "number", "first_name", "last_name", "email", "phone", "total", "created_at", "items"]
+        fields = ["id", "number", "first_name", "last_name", "email", "phone", "status", "total", "created_at", "items"]
+
+
+class OrderStatusSerializer(serializers.ModelSerializer):
+    """The only part of an order that can change once it is placed."""
+
+    class Meta:
+        model = Order
+        fields = ["status"]
+        extra_kwargs = {"status": {"required": True}}
+
+
+class StatsFilterSerializer(serializers.Serializer):
+    year = serializers.IntegerField(min_value=2000, max_value=2999, required=False)
+    month = serializers.IntegerField(min_value=1, max_value=12, required=False)
+
+    def validate(self, attrs):
+        if "month" in attrs and "year" not in attrs:
+            raise serializers.ValidationError({"year": "Required to filter by month."})
+        return attrs
 
 
 class NewOrderItemSerializer(serializers.Serializer):

@@ -38,6 +38,8 @@ export interface OrderItem {
     subtotal: string;
 }
 
+export type OrderStatus = 'pending' | 'completed' | 'cancelled';
+
 export interface Order {
     id: number;
     /** Such as ORD-12. */
@@ -46,6 +48,7 @@ export interface Order {
     last_name: string;
     email: string;
     phone: string;
+    status: OrderStatus;
     total: string;
     created_at: string;
     items: OrderItem[];

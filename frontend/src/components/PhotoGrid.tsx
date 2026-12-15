@@ -7,7 +7,9 @@ import { apiFetch, errorMessage } from '../auth/api';
 import { useAuth } from '../auth/AuthContext';
 import SizeDialog from '../cart/SizeDialog';
 import { Photo } from '../interfaces/Interfaces';
+import CardGrid from './CardGrid';
 import PhotoGalleryItem from './PhotoGalleryItem';
+import PhotoViewer from './PhotoViewer';
 
 interface PhotoGridProps {
     /** API URL returning the photos to show. */
@@ -26,6 +28,7 @@ function PhotoGridContent({ endpoint, emptyMessage, favoritesOnly = false, heade
     const [photos, setPhotos] = useState<Photo[] | null>(null);
     const [error, setError] = useState('');
     const [choosingSize, setChoosingSize] = useState<Photo | null>(null);
+    const [viewing, setViewing] = useState<Photo | null>(null);
     const [pendingIds, setPendingIds] = useState<Photo['id'][]>([]);
 
     useEffect(() => {
@@ -79,17 +82,18 @@ function PhotoGridContent({ endpoint, emptyMessage, favoritesOnly = false, heade
     };
 
     return (
-        <div className="flex w-full flex-col gap-4">
+        <div className="my-auto flex w-full flex-col gap-4">
             {header}
             {error && <Alert severity="error">{error}</Alert>}
             {!photos && !error && <CircularProgress className="self-center" />}
             {photos?.length === 0 && <Typography variant="h5" component="p" className="py-8 text-center">{emptyMessage}</Typography>}
-            <div className="grid w-full gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 2xl:grid-cols-4">
+            <CardGrid>
                 {photos?.map((photo) => (
                     <PhotoGalleryItem
                         key={photo.id}
                         imageUrl={photo.url}
                         name={photo.name}
+                        onMaximize={() => setViewing(photo)}
                         onAddToCart={() => setChoosingSize(photo)}
                         favorite={{
                             active: Boolean(photo.is_favorite),
@@ -98,7 +102,8 @@ function PhotoGridContent({ endpoint, emptyMessage, favoritesOnly = false, heade
                         }}
                     />
                 ))}
-            </div>
+            </CardGrid>
+            {viewing && <PhotoViewer photo={viewing} onClose={() => setViewing(null)} />}
             {choosingSize && <SizeDialog photo={choosingSize} onClose={() => setChoosingSize(null)} />}
         </div>
     );
@@ -110,7 +115,7 @@ function PhotoGrid(props: PhotoGridProps) {
 
     // Favorites depend on who is logged in, so wait for the session to be
     // restored and start over whenever the user changes.
-    if (loading) return <CircularProgress />;
+    if (loading) return <CircularProgress className="my-auto" />;
     return <PhotoGridContent key={`${props.endpoint}|${user?.id ?? 'anonymous'}`} {...props} />;
 }
 

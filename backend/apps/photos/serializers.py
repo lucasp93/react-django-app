@@ -13,12 +13,7 @@ class PhotoSerializer(serializers.ModelSerializer):
         # Annotated by PhotoViewSet.get_queryset; a just-created photo has no favorites.
         return getattr(photo, "is_favorite", False)
 
-    def validate(self, data):
-        #valid_album = [choice[0] for choice in Album.EVENT_CHOICES]
-        #if 'album' in data and data['album'] not in valid_album:
-        #    raise serializers.ValidationError({"album": f"Invalid album. Must be one of: {', '.join(valid_album)}"})
-        #return data
-        album = data.get('album', [])
-        if not album:
-            raise serializers.ValidationError({"album": "Invalid album. Must be one of: wedding, birthday, family"})
-        return data
+
+class PhotoFilterSerializer(serializers.Serializer):
+    album_id = serializers.IntegerField(required=False)
+    featured = serializers.BooleanField(required=False)

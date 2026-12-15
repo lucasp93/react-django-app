@@ -1,4 +1,8 @@
 @import 'tailwindcss';
+/* Tailwind looks for class names in every file: the tests must not add styles to the site. */
+@source not "./**/*.test.tsx";
+@source not "../test";
+@source not "../jest.config.js";
 
 @layer base {
   body {

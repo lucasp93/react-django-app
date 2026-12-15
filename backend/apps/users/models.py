@@ -25,6 +25,12 @@ class User(AbstractUser):
     phone = models.CharField(max_length=30, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    # The login lockout: see lockout.py. The database has the defaults too, so that
+    # code that does not know these fields can still create users.
+    login_attempts = models.PositiveSmallIntegerField(default=0, db_default=0)
+    is_lockout = models.BooleanField(default=False, db_default=False)
+    lockout_until = models.DateTimeField(null=True, blank=True)
+
     objects = UserManager()
 
     class Meta:

@@ -9,14 +9,19 @@ import AdminUsers from './AdminUsers';
 import AdminAlbums from './AdminAlbums';
 import AdminPhotos from './AdminPhotos';
 import AdminOrders from './AdminOrders';
+import AdminStatistics from './AdminStatistics';
+import AboutMe from './AboutMe';
 import AlbumCreate from './AlbumCreate';
 import PhotoCreate from './PhotoCreate';
 import Checkout from './Checkout';
 import Experiences from './Experiences';
 import FavoritesPage from './FavoritesPage';
+import UserOrders from './UserOrders';
 import Testimonials from './Testimonials';
 import Login from './Login';
 import Register from './Register';
+import ResetConfirmPassword from './ResetConfirmPassword';
+import ResetPassword from './ResetPassword';
 import AuthProvider from '../auth/AuthProvider';
 import CartProvider from '../cart/CartProvider';
 import RequireAdmin from '../auth/RequireAdmin';
@@ -35,19 +40,24 @@ function Home() {
                         <Route path='/' element={<PhotoGallery />} />
                         <Route path='/login' element={<Login />} />
                         <Route path='/register' element={<Register />} />
+                        <Route path='/reset-password' element={<ResetPassword />} />
+                        <Route path='/reset-password/confirm' element={<ResetConfirmPassword />} />
                         <Route element={<RequireAdmin />}>
                             <Route path='/admin/users' element={<AdminUsers />} />
                             <Route path='/admin/albums' element={<AdminAlbums />} />
                             <Route path='/admin/photos' element={<AdminPhotos />} />
                             <Route path='/admin/orders' element={<AdminOrders />} />
+                            <Route path='/admin/statistics' element={<AdminStatistics />} />
                             <Route path='/albums/new' element={<AlbumCreate />} />
                             <Route path='/albums/:album_id/photos/new' element={<PhotoCreate />} />
                         </Route>
                         <Route element={<RequireLogin />}>
                             <Route path='/favorites' element={<FavoritesPage />} />
+                            <Route path='/orders' element={<UserOrders />} />
                         </Route>
                         <Route path='/checkout' element={<Checkout />} />
                         <Route path='/contact' element={<Contact />} />
+                        <Route path='/about-me' element={<AboutMe />} />
                         <Route path='/info/experiences' element={<Experiences />} />
                         <Route path='/info/testimonials' element={<Testimonials />} />
                         <Route path='/portfolio/:event' element={<AlbumGallery />} />

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { IconButton } from '@mui/material';
 // import InstagramIcon from '@mui/icons-material/Instagram';
 // import TwitterIcon from '@mui/icons-material/Twitter';
@@ -6,11 +7,18 @@ import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import ShoppingBagIcon from '@mui/icons-material/ShoppingBagOutlined';
 
+// Covers the whole photo, below the buttons in the corner.
+const COVER_CLASS = 'absolute inset-0 size-full rounded-lg -outline-offset-4 outline-white focus-visible:outline-3';
+
 interface GalleryItemProps {
     imageUrl: string;
     name: string;
     /** Tall photo instead of a wide one. */
     portrait?: boolean;
+    /** Makes the photo a link to its album. */
+    albumPath?: string;
+    /** Called when the photo is clicked, to show it larger. */
+    onMaximize?: () => void;
     /** Shows a heart button instead of the social media icons. */
     favorite?: {
         active: boolean;
@@ -21,7 +29,7 @@ interface GalleryItemProps {
     onAddToCart?: () => void;
 }
 
-function PhotoGalleryItem({ imageUrl, name, portrait = false, favorite, onAddToCart }: GalleryItemProps) {
+function PhotoGalleryItem({ imageUrl, name, portrait = false, albumPath, onMaximize, favorite, onAddToCart }: GalleryItemProps) {
     return (
         <div className={`group relative w-full overflow-hidden rounded-lg bg-gray-300 shadow-md ${portrait ? 'aspect-3/4' : 'aspect-4/3'}`}>
             <img
@@ -41,6 +49,10 @@ function PhotoGalleryItem({ imageUrl, name, portrait = false, favorite, onAddToC
                 )} */}
                 <span className="max-w-full truncate text-xs">{name}</span>
             </div>
+
+            {/* Not draggable, so that the mouse drags the carousel and not the link */}
+            {albumPath && <Link to={albumPath} draggable={false} aria-label={`View the album of ${name}`} className={COVER_CLASS} />}
+            {onMaximize && <button type="button" onClick={onMaximize} aria-label={`Maximize ${name}`} className={`${COVER_CLASS} cursor-zoom-in`} />}
 
             <div className="absolute top-2 right-2 flex gap-2">
                 {onAddToCart && (

@@ -4,8 +4,8 @@ import { Photo } from '../interfaces/Interfaces';
 export const MAX_QUANTITY = 99;
 
 /** Also in backend/apps/orders/pricing.py, for the emails. */
-const CURRENCY_SYMBOL = '$';
-export const formatPrice = (amount: number) => `${CURRENCY_SYMBOL}${amount.toFixed(2)}`;
+export const CURRENCY_SYMBOL = '$';
+export const formatPrice = (amount: number) => `${CURRENCY_SYMBOL}${amount.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 export const formatSize = (size: string) => `${size.replace('x', ' × ')} in`;
 
 export interface CartItem {

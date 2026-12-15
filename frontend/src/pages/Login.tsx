@@ -7,6 +7,7 @@ import Paper from '@mui/material/Paper';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useAuth } from '../auth/AuthContext';
+import PasswordField from '../components/PasswordField';
 
 function Login() {
     const { user, loading, login } = useAuth();
@@ -16,6 +17,7 @@ function Login() {
 
     const from: string = location.state?.from ?? '/';
     const justRegistered: boolean = location.state?.registered ?? false;
+    const passwordChanged: boolean = location.state?.passwordChanged ?? false;
 
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -38,9 +40,13 @@ function Login() {
             <div className="flex flex-col gap-4">
                 <Typography variant="h5" component="h1">Log in</Typography>
                 {justRegistered && <Alert severity="success">Account created. You can log in now.</Alert>}
+                {passwordChanged && !error && <Alert severity="success">Password changed. Log in with the new one.</Alert>}
                 {error && <Alert severity="error">{error}</Alert>}
                 <TextField label="Username or email" name="identifier" autoComplete="username" autoFocus required fullWidth />
-                <TextField label="Password" name="password" type="password" autoComplete="current-password" required fullWidth />
+                <PasswordField label="Password" name="password" autoComplete="current-password" required fullWidth />
+                <Typography variant="body2" className="text-right">
+                    <Link component={RouterLink} to="/reset-password">Forgot or change your password?</Link>
+                </Typography>
                 <Button type="submit" variant="contained" disabled={submitting} fullWidth>Log in</Button>
                 <Typography variant="body2" className="text-center">
                     Don't have an account?{' '}

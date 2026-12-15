@@ -39,3 +39,19 @@ select = ["E", "F", "I"]
 
 [tool.uv]
 package = false
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "pytest-django>=4.14.0",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "core.settings"
+# backend/ is itself a package, so the default import mode would load every app
+# twice (as apps.* and as backend.apps.*).
+addopts = "--import-mode=importlib --strict-markers"
+pythonpath = ["."]
+testpaths = ["apps"]
+python_files = ["test_*.py"]
+xfail_strict = true

@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import { useAuth } from '../auth/AuthContext';
+import { SESSION_IDLE_EVENT } from '../auth/inactivity';
 import { useCart } from '../cart/CartContext';
 import { CartItems, CartTotal } from '../cart/CartItems';
 import FinishOrderDialog, { PlacedOrder } from '../cart/FinishOrderDialog';
@@ -14,6 +15,16 @@ function Checkout() {
     const { items, prices } = useCart();
     const [dialogOpen, setDialogOpen] = useState(false);
     const [order, setOrder] = useState<PlacedOrder | null>(null);
+
+    // Both show personal details, which must not stay on screen after the session closes.
+    useEffect(() => {
+        const hideDetails = () => {
+            setDialogOpen(false);
+            setOrder(null);
+        };
+        window.addEventListener(SESSION_IDLE_EVENT, hideDetails);
+        return () => window.removeEventListener(SESSION_IDLE_EVENT, hideDetails);
+    }, []);
 
     if (order && items.length === 0) {
         return (

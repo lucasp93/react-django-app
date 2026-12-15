@@ -12,3 +12,7 @@ class AlbumSerializer(serializers.ModelSerializer):
         if 'album' in data and data['album'] not in valid_album:
             raise serializers.ValidationError({"album": f"Invalid album. Must be one of: {', '.join(valid_album)}"})
         return data
+
+
+class AlbumFilterSerializer(serializers.Serializer):
+    event = serializers.CharField(required=False, allow_blank=True)

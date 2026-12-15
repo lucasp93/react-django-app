@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
 import IconButton from '@mui/material/IconButton';
@@ -33,12 +33,26 @@ const pages = [
             { label: 'Testimonials', path: '/info/testimonials' }
         ]
     },
+    { label: 'About Me', path: '/about-me' },
     { label: 'Contact', path: '/contact' }
 ];
 
+// Grace period for the pointer to cross the gap between a nav button and its submenu.
+const CLOSE_DELAY_MS = 150;
+
 const NavMenu = ({ page }: { page: typeof pages[0] }) => {
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+    const closeTimer = React.useRef<number | undefined>(undefined);
     const navigate = useNavigate();
+
+    const cancelClose = () => window.clearTimeout(closeTimer.current);
+
+    const scheduleClose = () => {
+        cancelClose();
+        closeTimer.current = window.setTimeout(() => setAnchorEl(null), CLOSE_DELAY_MS);
+    };
+
+    React.useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
     const handleOpen = (event: React.MouseEvent<HTMLElement>) => {
         if (page.items) setAnchorEl(event.currentTarget);
@@ -52,7 +66,8 @@ const NavMenu = ({ page }: { page: typeof pages[0] }) => {
     };
 
     return (
-        <div onMouseLeave={handleClose}>
+        // The submenu is portaled, but React still fires these for it as a child of this div.
+        <div onMouseEnter={cancelClose} onMouseLeave={scheduleClose}>
             <Button
                 onMouseEnter={handleOpen}
                 // Touch screens and keyboards have no hover: open the submenu on click too.
@@ -67,11 +82,9 @@ const NavMenu = ({ page }: { page: typeof pages[0] }) => {
                     anchorEl={anchorEl}
                     open={Boolean(anchorEl)}
                     onClose={handleClose}
-                    // 2. Added onMouseEnter to Paper to keep menu open while moving mouse
                     className="pointer-events-none"
                     slotProps={{
                         paper: {
-                            onMouseEnter: () => setAnchorEl(anchorEl),
                             className: 'pointer-events-auto mt-1'
                         },
                         backdrop: { className: 'hidden' }
@@ -98,10 +111,20 @@ function NavBar() {
     const [anchorElUser, setAnchorElUser] = React.useState<null | HTMLElement>(null);
     const navigate = useNavigate();
     const { user, isAdmin, logout } = useAuth();
+    const location = useLocation();
+    const loggingOut = React.useRef(false);
+
+    // Log out once home is shown: on a private page, the route guard would go to the login instead.
+    React.useEffect(() => {
+        if (!loggingOut.current) return;
+        loggingOut.current = false;
+        logout();
+    }, [location, logout]);
 
     const settings = !user
         ? ['Login']
-        : [...(isAdmin ? ['Users', 'Albums', 'Photos', 'Orders'] : []), 'Favorites', 'Logout'];
+        // Admins only manage the app, so they get the admin pages instead of the client ones.
+        : [...(isAdmin ? ['Users', 'Albums', 'Photos', 'Orders', 'Statistics'] : ['My orders', 'Favorites']), 'Logout'];
 
     const handleOpenNavMenu = (event: React.MouseEvent<HTMLElement>) => setAnchorElNav(event.currentTarget);
     const handleOpenUserMenu = (event: React.MouseEvent<HTMLElement>) => setAnchorElUser(event.currentTarget);
@@ -156,9 +179,14 @@ function NavBar() {
                                     if (setting === 'Albums') navigate('/admin/albums');
                                     if (setting === 'Photos') navigate('/admin/photos');
                                     if (setting === 'Orders') navigate('/admin/orders');
+                                    if (setting === 'Statistics') navigate('/admin/statistics');
+                                    if (setting === 'My orders') navigate('/orders');
                                     if (setting === 'Favorites') navigate('/favorites');
                                     if (setting === 'Login') navigate('/login');
-                                    if (setting === 'Logout') logout().finally(() => navigate('/'));
+                                    if (setting === 'Logout') {
+                                        loggingOut.current = true;
+                                        navigate('/');
+                                    }
                                 }}>
                                     {setting}
                                 </MenuItem>

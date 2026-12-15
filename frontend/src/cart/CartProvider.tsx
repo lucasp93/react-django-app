@@ -3,10 +3,23 @@ import { CartContext, CartContextValue, CartItem, MAX_QUANTITY } from './CartCon
 
 const STORAGE_KEY = 'cart';
 
+/** The browser storage can be damaged, edited or left by an older version of the app. */
+function isCartItem(value: unknown): value is CartItem {
+    if (!value || typeof value !== 'object') return false;
+    const { photoId, name, url, size, quantity } = value as Record<string, unknown>;
+    return (
+        Number.isInteger(photoId) &&
+        [name, url, size].every((text) => typeof text === 'string') &&
+        Number.isInteger(quantity) &&
+        Number(quantity) >= 1 &&
+        Number(quantity) <= MAX_QUANTITY
+    );
+}
+
 function loadItems(): CartItem[] {
     try {
-        const items = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
-        return Array.isArray(items) ? items : [];
+        const items: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
+        return Array.isArray(items) ? items.filter(isCartItem) : [];
     } catch {
         return [];
     }

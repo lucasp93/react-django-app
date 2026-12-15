@@ -30,8 +30,9 @@ function AdminResourcePage({ title, noun, endpoint, fields, columns, deleteWarni
     const [loading, setLoading] = useState(true);
     const [editing, setEditing] = useState<ResourceItem | null>(null);
     const [error, setError] = useState('');
-    // Bumped to refetch the list and to give the form a clean slate.
-    const [version, setVersion] = useState(0);
+    // Bumped to refetch the list, and to give the form a clean slate.
+    const [listVersion, setListVersion] = useState(0);
+    const [formVersion, setFormVersion] = useState(0);
 
     useEffect(() => {
         let stale = false;
@@ -51,12 +52,13 @@ function AdminResourcePage({ title, noun, endpoint, fields, columns, deleteWarni
         return () => {
             stale = true;
         };
-    }, [endpoint, noun, version]);
+    }, [endpoint, noun, listVersion]);
 
     const resetForm = () => {
         setEditing(null);
         setError('');
-        setVersion((current) => current + 1);
+        setListVersion((current) => current + 1);
+        setFormVersion((current) => current + 1);
     };
 
     const startEditing = (item: ResourceItem) => {
@@ -76,7 +78,9 @@ function AdminResourcePage({ title, noun, endpoint, fields, columns, deleteWarni
                 setError(errorMessage(await response.json().catch(() => null), `Could not delete this ${noun}.`));
                 return;
             }
-            resetForm();
+            // Only empty the form if it holds the deleted record, which may have changed while waiting.
+            setEditing((current) => (current?.id === item.id ? null : current));
+            setListVersion((current) => current + 1);
         } catch {
             setError('Could not reach the server. Please try again.');
         }
@@ -89,6 +93,7 @@ function AdminResourcePage({ title, noun, endpoint, fields, columns, deleteWarni
         sortable: false,
         filterable: false,
         disableColumnMenu: true,
+        disableExport: true,
         renderCell: ({ row }) => (
             <>
                 <Tooltip title={`Edit ${noun}`}>
@@ -109,7 +114,7 @@ function AdminResourcePage({ title, noun, endpoint, fields, columns, deleteWarni
         <div className="flex w-full max-w-7xl flex-col gap-4">
             <Typography variant="h4" component="h1" className="text-center">{title}</Typography>
             <ResourceForm
-                key={`${editing?.id ?? 'new'}-${version}`}
+                key={`${editing?.id ?? 'new'}-${formVersion}`}
                 title={editing ? `Edit ${noun} #${editing.id}` : `New ${noun}`}
                 endpoint={endpoint}
                 fields={fields}
@@ -128,6 +133,8 @@ function AdminResourcePage({ title, noun, endpoint, fields, columns, deleteWarni
                     pageSizeOptions={[5, 10, 25]}
                     initialState={{ pagination: { paginationModel: { pageSize: 10 } } }}
                     showToolbar
+                    // The print preview cuts the table off, so only offer the CSV.
+                    slotProps={{ toolbar: { printOptions: { disableToolbarButton: true } } }}
                     disableRowSelectionOnClick
                 />
             </Paper>

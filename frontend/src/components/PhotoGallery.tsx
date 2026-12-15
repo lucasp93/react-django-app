@@ -1,23 +1,46 @@
+import { useEffect, useState } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import 'swiper/css';
 import 'swiper/css/navigation';
-import { Navigation, Mousewheel, Keyboard } from 'swiper/modules';
+import { A11y, Navigation, Mousewheel, Keyboard } from 'swiper/modules';
+import Alert from '@mui/material/Alert';
+import CircularProgress from '@mui/material/CircularProgress';
+import Typography from '@mui/material/Typography';
 import PhotoGalleryItem from '../components/PhotoGalleryItem';
+import { Photo } from '../interfaces/Interfaces';
 
+const MAX_PHOTOS = 10;
+
+/** Carousel with the latest featured photos, each linking to its album. */
 function PhotoGallery() {
-    const photos = [
-        { id: 1, url: 'https://picsum.photos/id/237/1200/800.jpg', name: 'Abstract Art' },
-        { id: 2, url: 'https://picsum.photos/id/210/1200/800.jpg', name: 'Future Tech' },
-        { id: 3, url: 'https://picsum.photos/id/220/1200/800.jpg?grayscale', name: 'Deep Forest' },
-        { id: 4, url: 'https://picsum.photos/id/229/1200/800.jpg', name: 'Deep Forest' },
-        { id: 5, url: 'https://picsum.photos/id/231/1200/800.jpg', name: 'Deep Forest' },
-        { id: 6, url: 'https://picsum.photos/id/239/1200/800.jpg', name: 'Deep Forest' },
-        { id: 7, url: 'https://picsum.photos/id/238/1200/800.jpg', name: 'Deep Forest' },
-        // ... add more
-    ];
+    const [photos, setPhotos] = useState<Photo[] | null>(null);
+    const [error, setError] = useState('');
+
+    useEffect(() => {
+        let stale = false;
+        fetch('/api/photos/?featured=True')
+            .then((response) => {
+                if (!response.ok) throw new Error();
+                return response.json();
+            })
+            .then((data: Photo[]) => {
+                // The API returns the oldest first.
+                if (!stale) setPhotos(data.slice(-MAX_PHOTOS).reverse());
+            })
+            .catch(() => {
+                if (!stale) setError('Could not load the photos.');
+            });
+        return () => {
+            stale = true;
+        };
+    }, []);
+
+    if (error) return <Alert severity="error" className="my-auto">{error}</Alert>;
+    if (!photos) return <CircularProgress className="my-auto" />;
+    if (photos.length === 0) return <Typography variant="h5" component="p" className="my-auto text-center">No featured photos yet</Typography>;
 
     return (
-        <div className="w-full">
+        <div className="my-auto w-full">
             <Swiper 
                 cssMode={false}
                 navigation={true}
@@ -25,7 +48,8 @@ function PhotoGallery() {
                 simulateTouch={true}
                 mousewheel={true}
                 keyboard={true}
-                modules={[Navigation, Mousewheel, Keyboard]}
+                centerInsufficientSlides={true}
+                modules={[A11y, Navigation, Mousewheel, Keyboard]}
                 // Responsive breakpoints
                 breakpoints={{
                     0: { slidesPerView: 1, spaceBetween: 16 },
@@ -39,7 +63,7 @@ function PhotoGallery() {
                 { photos.map((photo) => (
                     <SwiperSlide key={photo.id}>
                         {/* Reuse existing GalleryItem component */}
-                        <PhotoGalleryItem imageUrl={photo.url} name={photo.name} portrait />
+                        <PhotoGalleryItem imageUrl={photo.url} name={photo.name} albumPath={`/albums/${photo.album}`} portrait />
                     </SwiperSlide>
                 ))}
             </Swiper>

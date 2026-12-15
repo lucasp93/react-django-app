@@ -1,0 +1,140 @@
+import { useState } from 'react';
+import Button from '@mui/material/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import IconButton from '@mui/material/IconButton';
+import MenuItem from '@mui/material/MenuItem';
+import Paper from '@mui/material/Paper';
+import Select from '@mui/material/Select';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import { DataGrid, GridColDef } from '@mui/x-data-grid';
+import { formatPrice, formatSize } from '../cart/CartContext';
+import { Order, OrderStatus } from '../interfaces/Interfaces';
+import { ORDER_STATUSES } from './orderStatus';
+
+const CLIENT_COLUMNS: GridColDef<Order>[] = [
+    { field: 'first_name', headerName: 'Name', flex: 1, minWidth: 110 },
+    { field: 'last_name', headerName: 'Last name', flex: 1, minWidth: 110 },
+    { field: 'email', headerName: 'Email', flex: 1.5, minWidth: 180 },
+    { field: 'phone', headerName: 'Phone', width: 130 },
+];
+
+function StatusLabel({ status }: { status: OrderStatus }) {
+    const { label, color } = ORDER_STATUSES.find(({ value }) => value === status)!;
+    return (
+        <span className="inline-flex items-center gap-2">
+            <span className="size-2.5 rounded-full" style={{ backgroundColor: color }} />
+            {label}
+        </span>
+    );
+}
+
+function OrderDialog({ order, onClose }: { order: Order; onClose: () => void }) {
+    return (
+        <Dialog open onClose={onClose} fullWidth maxWidth="sm" aria-labelledby="order-title">
+            <DialogTitle id="order-title">{order.number}</DialogTitle>
+            <DialogContent>
+                <div className="mb-2 text-sm text-gray-600 wrap-anywhere">
+                    <p>{order.first_name} {order.last_name}</p>
+                    <p>{order.email} · {order.phone}</p>
+                    <p>{new Date(order.created_at).toLocaleString()}</p>
+                    <p><StatusLabel status={order.status} /></p>
+                </div>
+                <ul className="divide-y divide-gray-200">
+                    {order.items.map((item) => (
+                        <li key={item.id} className="flex items-center gap-3 py-3">
+                            <img src={item.photo_url} alt="" className="size-14 shrink-0 rounded-lg bg-gray-200 object-cover" />
+                            <div className="min-w-0 grow">
+                                <p className="truncate font-medium">{item.photo_name}</p>
+                                <p className="text-sm text-gray-600">
+                                    {formatSize(item.size)} · {item.quantity} × {formatPrice(Number(item.unit_price))}
+                                </p>
+                            </div>
+                            <span className="tabular-nums">{formatPrice(Number(item.subtotal))}</span>
+                        </li>
+                    ))}
+                </ul>
+                <div className="flex justify-between border-t border-gray-200 pt-3 text-lg font-medium">
+                    <span>Total</span><span className="tabular-nums">{formatPrice(Number(order.total))}</span>
+                </div>
+            </DialogContent>
+            <DialogActions><Button onClick={onClose}>Close</Button></DialogActions>
+        </Dialog>
+    );
+}
+
+interface OrdersTableProps {
+    orders: Order[];
+    loading: boolean;
+    emptyMessage: string;
+    /** Adds the columns that tell who placed each order. */
+    showClient?: boolean;
+    /** Adds the toolbar, with the CSV download. */
+    showToolbar?: boolean;
+    /** Makes the status editable. */
+    onStatusChange?: (order: Order, status: OrderStatus) => void;
+}
+
+/** Read-only list of orders, each with a dialog showing its photos. */
+function OrdersTable({ orders, loading, emptyMessage, showClient = false, showToolbar = false, onStatusChange }: OrdersTableProps) {
+    const [viewing, setViewing] = useState<Order | null>(null);
+
+    const columns: GridColDef<Order>[] = [
+        { field: 'number', headerName: 'Order', width: 110, sortComparator: (a: string, b: string) => Number(a.slice(4)) - Number(b.slice(4)) },
+        { field: 'created_at', headerName: 'Date', minWidth: 170, flex: showClient ? 0 : 1, valueFormatter: (value: string) => new Date(value).toLocaleString() },
+        ...(showClient ? CLIENT_COLUMNS : []),
+        {
+            field: 'status', headerName: 'Status', width: 150, type: 'singleSelect', valueOptions: ORDER_STATUSES.map(({ value, label }) => ({ value, label })),
+            renderCell: ({ row }) => (onStatusChange ? (
+                <Select
+                    variant="standard"
+                    disableUnderline
+                    value={row.status}
+                    onChange={(event) => onStatusChange(row, event.target.value)}
+                    // Keep the arrow keys for the options instead of moving through the table.
+                    onKeyDown={(event) => event.stopPropagation()}
+                    slotProps={{ input: { 'aria-label': `Status of ${row.number}` } }}
+                    className="text-sm"
+                >
+                    {ORDER_STATUSES.map(({ value }) => (
+                        <MenuItem key={value} value={value}><StatusLabel status={value} /></MenuItem>
+                    ))}
+                </Select>
+            ) : <StatusLabel status={row.status} />),
+        },
+        { field: 'photos', headerName: 'Photos', type: 'number', width: 80, valueGetter: (_, order) => order.items.reduce((sum, item) => sum + item.quantity, 0) },
+        { field: 'total', headerName: 'Total', type: 'number', width: 100, valueGetter: (value: string) => Number(value), valueFormatter: (value: number) => formatPrice(value) },
+        {
+            field: 'actions', headerName: 'Details', width: 80, sortable: false, filterable: false, disableColumnMenu: true, disableExport: true,
+            renderCell: ({ row }) => (
+                <IconButton size="small" color="primary" aria-label={`View ${row.number}`} onClick={() => setViewing(row)}>
+                    <VisibilityIcon fontSize="small" />
+                </IconButton>
+            ),
+        },
+    ];
+
+    return (
+        <>
+            <Paper className="h-120 w-full overflow-hidden rounded-lg shadow-md">
+                <DataGrid
+                    rows={orders}
+                    columns={columns}
+                    loading={loading}
+                    pageSizeOptions={[5, 10, 25]}
+                    initialState={{ pagination: { paginationModel: { pageSize: 10 } } }}
+                    localeText={{ noRowsLabel: emptyMessage }}
+                    showToolbar={showToolbar}
+                    // The print preview cuts the table off, so only offer the CSV.
+                    slotProps={{ toolbar: { printOptions: { disableToolbarButton: true } } }}
+                    disableRowSelectionOnClick
+                />
+            </Paper>
+            {viewing && <OrderDialog order={viewing} onClose={() => setViewing(null)} />}
+        </>
+    );
+}
+
+export default OrdersTable;
