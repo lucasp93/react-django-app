@@ -1,0 +1,11 @@
+{
+  "defaultLanguage": "en",
+  "fallbackLanguage": "en",
+  "namespace": "translation",
+  "localesPath": "src/locale",
+  "storageKey": "language",
+  "languages": [
+    { "code": "en", "label": "EN", "name": "English" },
+    { "code": "es", "label": "ES", "name": "Español" }
+  ]
+}

@@ -1,5 +1,6 @@
 import { lastRequest, mockApi, networkError, reply } from '../../test/api';
-import { SESSION_EXPIRED_EVENT, apiFetch, clearToken, errorMessage, getToken, setToken } from './api';
+import { apiFetch, clearToken, errorMessage, getToken, setToken } from './api';
+import { SESSION_EXPIRED_EVENT } from '../constants/app.constant';
 
 describe('token storage', () => {
     it('stores, reads and clears the token', () => {

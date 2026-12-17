@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
@@ -13,43 +14,21 @@ import CameraIcon from '@mui/icons-material/Camera';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { useAuth } from '../auth/AuthContext';
 import CartButton from '../cart/CartButton';
+import LanguageSelector from './LanguageSelector';
+import { NavPage } from '../interfaces/Interfaces';
+import { ADMIN_MENU_OPTIONS, CLIENT_MENU_OPTIONS, LOGIN_OPTION, LOGOUT_OPTION, NAV_MENU_CLOSE_DELAY_MS, NAV_PAGES } from '../constants/app.constant';
 
-// 1. FIXED DATA STRUCTURE: Items are now objects with labels and paths
-const pages = [
-    {
-        label: 'Portfolio',
-        path: '/portfolio',
-        items: [
-            { label: 'Wedding', path: '/portfolio/wedding' },
-            { label: 'Birthday', path: '/portfolio/birthday' },
-            { label: 'Family', path: '/portfolio/family' }
-        ]
-    },
-    {
-        label: 'Info',
-        path: '/info',
-        items: [
-            { label: 'Experiences', path: '/info/experiences' },
-            { label: 'Testimonials', path: '/info/testimonials' }
-        ]
-    },
-    { label: 'About Me', path: '/about-me' },
-    { label: 'Contact', path: '/contact' }
-];
-
-// Grace period for the pointer to cross the gap between a nav button and its submenu.
-const CLOSE_DELAY_MS = 150;
-
-const NavMenu = ({ page }: { page: typeof pages[0] }) => {
+const NavMenu = ({ page }: { page: NavPage }) => {
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const closeTimer = React.useRef<number | undefined>(undefined);
     const navigate = useNavigate();
+    const { t } = useTranslation();
 
     const cancelClose = () => window.clearTimeout(closeTimer.current);
 
     const scheduleClose = () => {
         cancelClose();
-        closeTimer.current = window.setTimeout(() => setAnchorEl(null), CLOSE_DELAY_MS);
+        closeTimer.current = window.setTimeout(() => setAnchorEl(null), NAV_MENU_CLOSE_DELAY_MS);
     };
 
     React.useEffect(() => () => window.clearTimeout(closeTimer.current), []);
@@ -75,7 +54,7 @@ const NavMenu = ({ page }: { page: typeof pages[0] }) => {
                 endIcon={page.items ? <KeyboardArrowDownIcon /> : null}
                 className="normal-case text-white"
             >
-                {page.label}
+                {t(page.label)}
             </Button>
             {page.items && (
                 <Menu
@@ -97,7 +76,7 @@ const NavMenu = ({ page }: { page: typeof pages[0] }) => {
                             key={item.label}
                             onClick={() => handleNavigate(item.path)}
                         >
-                            {item.label}
+                            {t(item.label)}
                         </MenuItem>
                     ))}
                 </Menu>
@@ -113,6 +92,7 @@ function NavBar() {
     const { user, isAdmin, logout } = useAuth();
     const location = useLocation();
     const loggingOut = React.useRef(false);
+    const { t } = useTranslation();
 
     // Log out once home is shown: on a private page, the route guard would go to the login instead.
     React.useEffect(() => {
@@ -122,9 +102,9 @@ function NavBar() {
     }, [location, logout]);
 
     const settings = !user
-        ? ['Login']
+        ? [LOGIN_OPTION]
         // Admins only manage the app, so they get the admin pages instead of the client ones.
-        : [...(isAdmin ? ['Users', 'Albums', 'Photos', 'Orders', 'Statistics'] : ['My orders', 'Favorites']), 'Logout'];
+        : [...(isAdmin ? ADMIN_MENU_OPTIONS : CLIENT_MENU_OPTIONS), LOGOUT_OPTION];
 
     const handleOpenNavMenu = (event: React.MouseEvent<HTMLElement>) => setAnchorElNav(event.currentTarget);
     const handleOpenUserMenu = (event: React.MouseEvent<HTMLElement>) => setAnchorElUser(event.currentTarget);
@@ -135,7 +115,7 @@ function NavBar() {
         <div className="mx-auto w-full max-w-384 px-3 pt-3 sm:px-6 sm:pt-4">
             <AppBar position="static" className="rounded-lg shadow-lg">
                 <Toolbar className="px-3 sm:px-5">
-                    <IconButton component={Link} to="/" aria-label="Home" color="inherit" className="mr-1">
+                    <IconButton component={Link} to="/" aria-label={t('navBar.home')} color="inherit" className="mr-1">
                         <CameraIcon />
                     </IconButton>
                     {/* <Typography
@@ -147,48 +127,43 @@ function NavBar() {
                     </Typography> */}
 
                     <div className="flex grow md:hidden">
-                        <IconButton size="large" aria-label="Open menu" onClick={handleOpenNavMenu} color="inherit"><MenuIcon /></IconButton>
+                        <IconButton size="large" aria-label={t('navBar.openMenu')} onClick={handleOpenNavMenu} color="inherit"><MenuIcon /></IconButton>
                         <Menu anchorEl={anchorElNav} open={Boolean(anchorElNav)} onClose={handleCloseNavMenu} className="md:hidden">
                             {/* No hover submenus on phones: list their items directly. */}
-                            {pages.flatMap((page) => page.items ?? [page]).map((page) => (
+                            {NAV_PAGES.flatMap((page) => page.items ?? [page]).map((page) => (
                                 <MenuItem key={page.label} onClick={() => { handleCloseNavMenu(); navigate(page.path); }}>
-                                    {page.label}
+                                    {t(page.label)}
                                 </MenuItem>
                             ))}
                         </Menu>
                     </div>
 
                     <div className="hidden grow md:flex">
-                        {pages.map((page) => (
+                        {NAV_PAGES.map((page) => (
                             <NavMenu key={page.label} page={page} />
                         ))}
                     </div>
 
                     <div className="flex items-center gap-3">
                         <CartButton />
-                        <Tooltip title="Open settings">
+                        <LanguageSelector />
+                        <Tooltip title={t('navBar.openSettings')}>
                             <IconButton onClick={handleOpenUserMenu} className="p-0">
-                                <Avatar alt={user?.username ?? 'Guest'}>{user?.username.charAt(0).toUpperCase()}</Avatar>
+                                <Avatar alt={user?.username ?? t('navBar.guest')}>{user?.username.charAt(0).toUpperCase()}</Avatar>
                             </IconButton>
                         </Tooltip>
                         <Menu className="mt-12" anchorEl={anchorElUser} open={Boolean(anchorElUser)} onClose={handleCloseUserMenu} anchorOrigin={{ vertical: 'top', horizontal: 'right' }} transformOrigin={{ vertical: 'top', horizontal: 'right' }}>
                             {settings.map((setting) => (
-                                <MenuItem key={setting} onClick={() => {
+                                <MenuItem key={setting.label} onClick={() => {
                                     handleCloseUserMenu();
-                                    if (setting === 'Users') navigate('/admin/users');
-                                    if (setting === 'Albums') navigate('/admin/albums');
-                                    if (setting === 'Photos') navigate('/admin/photos');
-                                    if (setting === 'Orders') navigate('/admin/orders');
-                                    if (setting === 'Statistics') navigate('/admin/statistics');
-                                    if (setting === 'My orders') navigate('/orders');
-                                    if (setting === 'Favorites') navigate('/favorites');
-                                    if (setting === 'Login') navigate('/login');
-                                    if (setting === 'Logout') {
+                                    if (setting === LOGOUT_OPTION) {
                                         loggingOut.current = true;
                                         navigate('/');
+                                    } else {
+                                        navigate(setting.path);
                                     }
                                 }}>
-                                    {setting}
+                                    {t(setting.label)}
                                 </MenuItem>
                             ))}
                         </Menu>

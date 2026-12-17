@@ -8,7 +8,7 @@ beforeEach(() => mockApi({ 'GET /api/albums/': [makeAlbum()] }));
 
 it('lists the albums', async () => {
     renderApp(<AdminAlbums />);
-    for (const text of ['Summer', 'wedding', 'Ann']) expect(await screen.findByText(text)).toBeVisible();
+    for (const text of ['Summer', 'Wedding', 'Ann']) expect(await screen.findByText(text)).toBeVisible();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Albums');
 });
 

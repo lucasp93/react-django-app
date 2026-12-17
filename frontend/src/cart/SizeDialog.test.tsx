@@ -1,8 +1,8 @@
 import { screen } from '@testing-library/react';
 import { makePhoto } from '../../test/fixtures';
 import { renderApp } from '../../test/render';
-import type { CartContextValue } from './CartContext';
 import SizeDialog from './SizeDialog';
+import type { CartContextValue } from '../interfaces/Interfaces';
 
 const photo = makePhoto();
 

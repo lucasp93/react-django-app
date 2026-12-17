@@ -18,7 +18,7 @@ beforeEach(() => mockApi({ 'GET /api/users/': [USER] }));
 
 it('lists the users', async () => {
     renderApp(<AdminUsers />);
-    for (const text of ['eddie', 'eddie@example.com', 'Ed', 'Ward', 'editor']) {
+    for (const text of ['eddie', 'eddie@example.com', 'Ed', 'Ward', 'Editor']) {
         expect(await screen.findByText(text)).toBeVisible();
     }
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Users');

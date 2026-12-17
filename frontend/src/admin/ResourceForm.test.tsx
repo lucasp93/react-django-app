@@ -4,7 +4,7 @@ import { deferred, lastRequest, mockApi, networkError, reply, replyText } from '
 import { choose, renderApp } from '../../test/render';
 import { setToken } from '../auth/api';
 import ResourceForm from './ResourceForm';
-import type { FieldConfig } from './types';
+import type { FieldConfig } from '../interfaces/Interfaces';
 
 const FIELDS: FieldConfig[] = [
     { name: 'name', label: 'Name', required: true },

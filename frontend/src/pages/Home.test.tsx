@@ -4,8 +4,8 @@ import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { lastRequest, mockApi, networkError, reply } from '../../test/api';
 import { ADMIN, EDITOR, MEMBER, SIZES, makeAlbum, makePhoto, makePlacedOrder } from '../../test/fixtures';
 import { getToken, setToken } from '../auth/api';
-import type { User } from '../interfaces/Interfaces';
 import Home from './Home';
+import type { User } from '../interfaces/Interfaces';
 
 const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const EMPTY_STATS = {

@@ -92,3 +92,11 @@ it.each([
     expect(location.path).toBe('/albums/new');
     expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Summer');
 });
+
+it('shows one field per row, with the buttons centered', () => {
+    renderPage();
+    const grid = screen.getByRole('textbox', { name: 'Name' }).closest('.grid')!;
+    expect(grid).toHaveClass('grid-cols-1');
+    expect(grid.className).not.toMatch(/(sm|md|lg):grid-cols/);
+    expect(screen.getByRole('button', { name: 'Save' }).parentElement).toHaveClass('justify-center');
+});

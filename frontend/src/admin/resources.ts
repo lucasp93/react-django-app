@@ -1,82 +1,84 @@
 import { useEffect, useState } from 'react';
 import { GridColDef } from '@mui/x-data-grid';
-import { Album } from '../interfaces/Interfaces';
-import { FieldConfig, FieldOption } from './types';
+import i18n from '../i18n';
+import { Album, FieldConfig, FieldOption, Translate } from '../interfaces/Interfaces';
+import { EVENTS, ROLES } from '../constants/app.constant';
+
+// Every function takes the `t` of useTranslation(), so that the labels follow the chosen language.
 
 const formatDate = (value: string | null) => (value ? new Date(value).toLocaleDateString() : '');
 
-export const EVENT_OPTIONS: FieldOption[] = [
-    { value: 'wedding', label: 'Wedding' },
-    { value: 'birthday', label: 'Birthday' },
-    { value: 'family', label: 'Family' },
+export const eventOptions = (t: Translate): FieldOption[] =>
+    EVENTS.map((value) => ({ value, label: t(`events.${value}`) }));
+
+const roleOptions = (t: Translate): FieldOption[] =>
+    ROLES.map((value) => ({ value, label: t(`resources.roles.${value}`) }));
+
+/** Shows the label of a value the API sends, or the value itself if it is unknown. */
+const labelOf = (options: FieldOption[]) => (value: string) =>
+    options.find((option) => option.value === value)?.label ?? value;
+
+export const userFields = (t: Translate): FieldConfig[] => [
+    { name: 'username', label: t('resources.username'), required: true },
+    { name: 'email', label: t('resources.email'), type: 'email', required: true },
+    { name: 'role', label: t('resources.role'), type: 'select', required: true, options: roleOptions(t) },
+    { name: 'first_name', label: t('resources.firstName') },
+    { name: 'last_name', label: t('resources.lastName') },
+    { name: 'phone', label: t('resources.phone') },
+    { name: 'password', label: t('resources.password'), type: 'password', required: true },
 ];
 
-const ROLE_OPTIONS: FieldOption[] = [
-    { value: 'admin', label: 'Admin' },
-    { value: 'editor', label: 'Editor' },
-    { value: 'user', label: 'User' },
+export const userColumns = (t: Translate): GridColDef[] => [
+    { field: 'id', headerName: t('resources.id'), width: 70 },
+    { field: 'username', headerName: t('resources.username'), flex: 1, minWidth: 130 },
+    { field: 'email', headerName: t('resources.email'), flex: 1.4, minWidth: 180 },
+    { field: 'first_name', headerName: t('resources.firstName'), flex: 1, minWidth: 110 },
+    { field: 'last_name', headerName: t('resources.lastName'), flex: 1, minWidth: 110 },
+    { field: 'role', headerName: t('resources.role'), width: 120, valueFormatter: labelOf(roleOptions(t)) },
+    { field: 'date_joined', headerName: t('resources.joined'), width: 110, valueFormatter: formatDate },
 ];
 
-export const USER_FIELDS: FieldConfig[] = [
-    { name: 'username', label: 'Username', required: true },
-    { name: 'email', label: 'Email', type: 'email', required: true },
-    { name: 'role', label: 'Role', type: 'select', required: true, options: ROLE_OPTIONS },
-    { name: 'first_name', label: 'First name' },
-    { name: 'last_name', label: 'Last name' },
-    { name: 'phone', label: 'Phone' },
-    { name: 'password', label: 'Password', type: 'password', required: true },
+export const albumFields = (t: Translate): FieldConfig[] => [
+    { name: 'name', label: t('resources.name'), required: true },
+    { name: 'event', label: t('resources.event'), type: 'select', required: true, options: eventOptions(t) },
+    { name: 'author', label: t('resources.author'), required: true },
 ];
 
-export const USER_COLUMNS: GridColDef[] = [
-    { field: 'id', headerName: 'ID', width: 70 },
-    { field: 'username', headerName: 'Username', flex: 1, minWidth: 130 },
-    { field: 'email', headerName: 'Email', flex: 1.4, minWidth: 180 },
-    { field: 'first_name', headerName: 'First name', flex: 1, minWidth: 110 },
-    { field: 'last_name', headerName: 'Last name', flex: 1, minWidth: 110 },
-    { field: 'role', headerName: 'Role', width: 90 },
-    { field: 'date_joined', headerName: 'Joined', width: 110, valueFormatter: formatDate },
+export const albumColumns = (t: Translate): GridColDef[] => [
+    { field: 'id', headerName: t('resources.id'), width: 70 },
+    { field: 'name', headerName: t('resources.name'), flex: 1, minWidth: 150 },
+    { field: 'event', headerName: t('resources.event'), width: 120, valueFormatter: labelOf(eventOptions(t)) },
+    { field: 'author', headerName: t('resources.author'), flex: 1, minWidth: 150 },
+    { field: 'created_at', headerName: t('resources.created'), width: 110, valueFormatter: formatDate },
 ];
 
-export const ALBUM_FIELDS: FieldConfig[] = [
-    { name: 'name', label: 'Name', required: true },
-    { name: 'event', label: 'Event', type: 'select', required: true, options: EVENT_OPTIONS },
-    { name: 'author', label: 'Author', required: true },
-];
-
-export const ALBUM_COLUMNS: GridColDef[] = [
-    { field: 'id', headerName: 'ID', width: 70 },
-    { field: 'name', headerName: 'Name', flex: 1, minWidth: 150 },
-    { field: 'event', headerName: 'Event', width: 120 },
-    { field: 'author', headerName: 'Author', flex: 1, minWidth: 150 },
-    { field: 'created_at', headerName: 'Created', width: 110, valueFormatter: formatDate },
-];
-
-export function photoFields(albumOptions: FieldOption[]): FieldConfig[] {
+/** In the order of the form: the image goes last, in a row of its own. */
+export function photoFields(t: Translate, albumOptions: FieldOption[]): FieldConfig[] {
     return [
-        { name: 'name', label: 'Name', required: true },
-        { name: 'author', label: 'Author', required: true },
-        { name: 'url', label: 'Image URL', type: 'url', required: true },
-        { name: 'album', label: 'Album', type: 'select', required: true, options: albumOptions },
-        { name: 'featured', label: 'Featured', type: 'checkbox' },
+        { name: 'name', label: t('resources.name'), required: true },
+        { name: 'author', label: t('resources.author'), required: true },
+        { name: 'album', label: t('resources.album'), type: 'select', required: true, options: albumOptions },
+        { name: 'featured', label: t('resources.featured'), type: 'checkbox' },
+        { name: 'url', label: t('resources.image'), type: 'image', required: true },
     ];
 }
 
-export function photoColumns(albumOptions: FieldOption[]): GridColDef[] {
+export function photoColumns(t: Translate, albumOptions: FieldOption[]): GridColDef[] {
     return [
-        { field: 'id', headerName: 'ID', width: 70 },
-        { field: 'name', headerName: 'Name', flex: 1, minWidth: 130 },
-        { field: 'author', headerName: 'Author', flex: 1, minWidth: 120 },
+        { field: 'id', headerName: t('resources.id'), width: 70 },
+        { field: 'name', headerName: t('resources.name'), flex: 1, minWidth: 130 },
+        { field: 'author', headerName: t('resources.author'), flex: 1, minWidth: 120 },
         {
             field: 'album',
-            headerName: 'Album',
+            headerName: t('resources.album'),
             flex: 1,
             minWidth: 120,
             valueGetter: (value: number) =>
                 albumOptions.find((option) => option.value === String(value))?.label ?? value,
         },
-        { field: 'featured', headerName: 'Featured', type: 'boolean', width: 90 },
-        { field: 'url', headerName: 'Image URL', flex: 1.5, minWidth: 180 },
-        { field: 'created_at', headerName: 'Created', width: 110, valueFormatter: formatDate },
+        { field: 'featured', headerName: t('resources.featured'), type: 'boolean', width: 90 },
+        { field: 'url', headerName: t('resources.image'), flex: 1.5, minWidth: 180 },
+        { field: 'created_at', headerName: t('resources.created'), width: 110, valueFormatter: formatDate },
     ];
 }
 
@@ -92,7 +94,7 @@ export function useAlbumOptions() {
                 return response.json();
             })
             .then(setAlbums)
-            .catch(() => setError('Could not load the album list.'));
+            .catch(() => setError(i18n.t('resources.albumListError')));
     }, []);
 
     const options: FieldOption[] = (albums ?? []).map((album) => ({ value: String(album.id), label: album.name }));

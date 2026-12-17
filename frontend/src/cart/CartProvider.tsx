@@ -1,7 +1,8 @@
 import { ReactNode, useEffect, useMemo, useState } from 'react';
-import { CartContext, CartContextValue, CartItem, MAX_QUANTITY } from './CartContext';
-
-const STORAGE_KEY = 'cart';
+import i18n from '../i18n';
+import { CartContext } from './CartContext';
+import { CartContextValue, CartItem } from '../interfaces/Interfaces';
+import { CART_STORAGE_KEY, MAX_QUANTITY } from '../constants/app.constant';
 
 /** The browser storage can be damaged, edited or left by an older version of the app. */
 function isCartItem(value: unknown): value is CartItem {
@@ -18,7 +19,7 @@ function isCartItem(value: unknown): value is CartItem {
 
 function loadItems(): CartItem[] {
     try {
-        const items: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
+        const items: unknown = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) ?? '[]');
         return Array.isArray(items) ? items.filter(isCartItem) : [];
     } catch {
         return [];
@@ -42,12 +43,12 @@ function CartProvider({ children }: { children: ReactNode }) {
             .then((sizes: { size: string; price: string }[]) =>
                 setPrices(new Map(sizes.map(({ size, price }) => [size, Number(price)]))),
             )
-            .catch(() => setPricesError('Could not load the prices. Please reload the page.'));
+            .catch(() => setPricesError(i18n.t('cartProvider.pricesError')));
     }, []);
 
     useEffect(() => {
         try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(storedItems));
+            localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(storedItems));
         } catch {
             // Storage is blocked or full: the cart still works until the page is closed.
         }

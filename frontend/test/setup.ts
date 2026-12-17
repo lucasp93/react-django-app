@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom';
 import { cleanup, configure } from '@testing-library/react';
 import { format } from 'node:util';
+import i18n from '../src/i18n';
 import { resetApi, unexpectedRequests } from './api';
 
 configure({ asyncUtilTimeout: 15000 });
@@ -14,6 +15,8 @@ class ResizeObserverStub {
 let consoleProblems: string[] = [];
 
 beforeEach(() => {
+    // Every test starts in English, whatever the previous one chose.
+    i18n.changeLanguage('en');
     localStorage.clear();
     sessionStorage.clear();
     window.history.replaceState(null, '', '/');

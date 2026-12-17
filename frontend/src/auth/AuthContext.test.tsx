@@ -1,5 +1,6 @@
 import { render, renderHook, screen } from '@testing-library/react';
-import { AuthContext, type AuthContextValue, useAuth } from './AuthContext';
+import { AuthContext, useAuth } from './AuthContext';
+import type { AuthContextValue } from '../interfaces/Interfaces';
 
 it('gives the value of the provider', () => {
     function Username() {

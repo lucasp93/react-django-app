@@ -1,0 +1,366 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "save": "Save",
+    "saving": "Saving...",
+    "sending": "Sending...",
+    "delete": "Delete",
+    "total": "Total",
+    "keepShopping": "Keep shopping",
+    "serverError": "Could not reach the server. Please try again.",
+    "genericError": "Something went wrong. Please try again.",
+    "passwordsDoNotMatch": "Passwords do not match."
+  },
+  "events": {
+    "wedding": "Wedding",
+    "birthday": "Birthday",
+    "family": "Family"
+  },
+  "orderStatus": {
+    "completed": "Completed",
+    "pending": "Pending",
+    "cancelled": "Cancelled"
+  },
+  "navBar": {
+    "home": "Home",
+    "openMenu": "Open menu",
+    "portfolio": "Portfolio",
+    "info": "Info",
+    "experiences": "Experiences",
+    "testimonials": "Testimonials",
+    "aboutMe": "About Me",
+    "contact": "Contact",
+    "openSettings": "Open settings",
+    "guest": "Guest",
+    "login": "Login",
+    "logout": "Logout",
+    "users": "Users",
+    "albums": "Albums",
+    "photos": "Photos",
+    "orders": "Orders",
+    "statistics": "Statistics",
+    "myOrders": "My orders",
+    "favorites": "Favorites"
+  },
+  "languageSelector": {
+    "changeLanguage": "Change language",
+    "current": "Language: {{name}}"
+  },
+  "appFooter": {
+    "rights": "©{{year}} {{name}} | All Rights Reserved"
+  },
+  "appNavRouter": {
+    "title": "User Manager",
+    "list": "List",
+    "create": "Create"
+  },
+  "passwordField": {
+    "show": "Show {{field}}",
+    "hide": "Hide {{field}}"
+  },
+  "cartButton": {
+    "openCart": "Open cart",
+    "openCartCount": "Open cart, {{count}} photos",
+    "cart": "Cart",
+    "title": "Your cart",
+    "closeCart": "Close cart",
+    "checkout": "Checkout"
+  },
+  "cartItems": {
+    "empty": "Your cart is empty",
+    "remove": "Remove {{item}}",
+    "decrease": "Decrease {{item}}",
+    "increase": "Increase {{item}}"
+  },
+  "cartProvider": {
+    "pricesError": "Could not load the prices. Please reload the page."
+  },
+  "sizeDialog": {
+    "title": "Choose a size for {{name}}",
+    "addToCart": "Add to cart"
+  },
+  "finishOrderDialog": {
+    "title": "Your details",
+    "firstName": "Name",
+    "lastName": "Last name",
+    "phone": "Phone number",
+    "email": "Email",
+    "placeOrder": "Place order",
+    "sessionExpired": "Your session has expired. Try again to order without an account, or log in first.",
+    "unavailablePhotos": "Some photos are no longer available and were removed from your cart. Please review it before finishing."
+  },
+  "loginPage": {
+    "title": "Log in",
+    "accountCreated": "Account created. You can log in now.",
+    "passwordChanged": "Password changed. Log in with the new one.",
+    "identifier": "Username or email",
+    "password": "Password",
+    "forgotPassword": "Forgot or change your password?",
+    "submit": "Log in",
+    "noAccount": "Don't have an account?",
+    "signUp": "Sign up",
+    "error": "Could not log in."
+  },
+  "registerPage": {
+    "title": "Create an account",
+    "username": "Username",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "submit": "Sign up",
+    "haveAccount": "Already have an account?",
+    "logIn": "Log in",
+    "error": "Could not create the account."
+  },
+  "resetPasswordPage": {
+    "title": "Reset password",
+    "sent": "We sent you an email with a link to change your password.",
+    "checkSpam": "If you don't see it, look in your spam folder.",
+    "sendAnother": "Send another email",
+    "instructions": "Enter the email of your account and we'll send you a link to choose a new password.",
+    "email": "Email",
+    "sendLink": "Send link",
+    "sendError": "Could not send the email. Please try again.",
+    "backToLogin": "Back to log in"
+  },
+  "resetConfirmPasswordPage": {
+    "title": "Choose a new password",
+    "askNewLink": "Ask for a new link",
+    "incompleteLink": "This link is not complete. Open it from the email, or ask for a new one.",
+    "newPassword": "New password",
+    "confirmNewPassword": "Confirm new password",
+    "submit": "Change password",
+    "error": "Could not change the password. Please try again."
+  },
+  "checkoutPage": {
+    "title": "Checkout",
+    "thankYou": "Thank you!",
+    "orderNumber": "Your order number is <strong>{{number}}</strong>",
+    "emailSent": "We sent the order details to {{email}}.",
+    "emailNotSent": "We received your order, but the confirmation email could not be sent. Please write down your order number.",
+    "finishOrder": "Finish order"
+  },
+  "contactPage": {
+    "title": "Let's capture moments",
+    "intro": "Tell me about the session you have in mind and I'll get back to you by email.",
+    "responseTime": "Usual response time: <strong>{{time}}</strong>",
+    "responseTimeValue": "24 to 48 hours",
+    "sent": "Your message was sent. You'll get a reply at {{email}} within {{time}}.",
+    "sendAnother": "Send another",
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "sessionType": "Type of session",
+    "other": "Other",
+    "preferredDate": "Preferred date",
+    "message": "Message",
+    "submit": "Send message",
+    "getInTouch": "Get in touch",
+    "getInTouchText": "Write or call me, or fill in the form and I'll reply by email.",
+    "phoneLabel": "Phone",
+    "emailLabel": "Email",
+    "addressLabel": "Studio"
+  },
+  "aboutMePage": {
+    "title": "About Me",
+    "photoAlt": "The photographer",
+    "content": "Hi, and welcome! I'm a photographer who loves telling the stories of real people: the nervous laugh before the ceremony, the candles on the cake, the hug nobody planned.\n\nMy interest in photography started with an old family camera and a lot of wasted film. Over time that hobby became my job, and today I photograph weddings, birthdays and family sessions.\n\nI like to work in a calm and natural way, with simple directions and plenty of room for you to be yourselves. My goal is that you enjoy the day, and that the photos take you back to it every time you see them.\n\nIf you have an idea in mind, or just want to know more, send me a message from the contact page. I'd love to hear from you."
+  },
+  "experiencesPage": {
+    "title": "The experience",
+    "subtitle": "What to expect on the day of your photography session.",
+    "arrive": {
+      "title": "Arrive and settle in",
+      "text": "We meet at the location, walk through the plan for the day and look for the best light. There's no rush: the first few minutes are for getting comfortable in front of the camera."
+    },
+    "enjoy": {
+      "title": "Enjoy the session",
+      "text": "A relaxed mix of guided portraits and natural moments. You get simple directions when you need them, and plenty of room to just be yourselves."
+    },
+    "relive": {
+      "title": "Relive the day",
+      "text": "We finish with any last shots you would like. Afterwards the best photos are selected and carefully edited, then shared with you in an online album."
+    }
+  },
+  "testimonialsPage": {
+    "title": "Testimonials",
+    "averageRating": "average rating from client reviews",
+    "reviews": {
+      "laura": {
+        "client": "Laura & Daniel",
+        "text": "We forgot the camera was there. Every time we look at the album we find another small moment from the day that we had missed."
+      },
+      "marta": {
+        "client": "Marta",
+        "text": "The kids had a great time and so did we. The photos are full of laughter and look exactly how the party felt."
+      },
+      "wilson": {
+        "client": "The Wilson family",
+        "text": "Patient, friendly and easy to work with. We finally have a family picture in which everybody is smiling."
+      }
+    },
+    "photoAlt": "Photo of the session of {{client}}"
+  },
+  "albumGallery": {
+    "title": "Albums",
+    "addAlbum": "Add album",
+    "loadError": "Could not load the albums.",
+    "empty": "No albums found"
+  },
+  "albumGalleryItem": {
+    "author": "Author: {{author}}"
+  },
+  "photoGallery": {
+    "loadError": "Could not load the photos.",
+    "empty": "No featured photos yet"
+  },
+  "photoGalleryItem": {
+    "viewAlbum": "View the album of {{name}}",
+    "maximize": "Maximize {{name}}",
+    "addToCart": "Add {{name}} to cart",
+    "favorite": "Favorite {{name}}"
+  },
+  "photoGrid": {
+    "loadError": "Could not load the photos.",
+    "favoritesError": "Could not update your favorites."
+  },
+  "ordersTable": {
+    "order": "Order",
+    "date": "Date",
+    "name": "Name",
+    "lastName": "Last name",
+    "email": "Email",
+    "phone": "Phone",
+    "status": "Status",
+    "photos": "Photos",
+    "details": "Details",
+    "statusOf": "Status of {{number}}",
+    "view": "View {{number}}"
+  },
+  "albumPhotosPage": {
+    "empty": "No photos found",
+    "addPhoto": "Add photo"
+  },
+  "albumCreatePage": {
+    "title": "New album"
+  },
+  "photoCreatePage": {
+    "title": "New photo",
+    "albumNotFound": "This album does not exist."
+  },
+  "favoritesPage": {
+    "title": "Favorites",
+    "empty": "You have no favorite photos yet"
+  },
+  "userOrdersPage": {
+    "title": "My orders",
+    "empty": "You have no orders yet",
+    "loadError": "Could not load your orders."
+  },
+  "requireAdmin": {
+    "noAccess": "You need an admin account to access this page."
+  },
+  "resources": {
+    "id": "ID",
+    "username": "Username",
+    "email": "Email",
+    "role": "Role",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "phone": "Phone",
+    "password": "Password",
+    "joined": "Joined",
+    "name": "Name",
+    "event": "Event",
+    "author": "Author",
+    "created": "Created",
+    "image": "Image",
+    "album": "Album",
+    "featured": "Featured",
+    "albumListError": "Could not load the album list.",
+    "roles": {
+      "admin": "Admin",
+      "editor": "Editor",
+      "user": "User"
+    }
+  },
+  "imageField": {
+    "fromUrl": "Add URL",
+    "fromDevice": "Upload from device",
+    "dropHere": "Drag a photo here, or",
+    "chooseFile": "choose a file",
+    "fileInput": "{{label}}: file from the device",
+    "onlyImages": "Only image files can be uploaded.",
+    "currentFile": "Current file: {{path}}",
+    "removeFile": "Remove {{name}}",
+    "uploadUnavailable": "Uploading photos from the device is not available yet. Add a URL for now."
+  },
+  "resourceForm": {
+    "newOptional": "New {{field}} (optional)"
+  },
+  "adminResourcePage": {
+    "actions": "Actions",
+    "new": "New {{noun}}",
+    "edit": "Edit {{noun}}",
+    "editTitle": "Edit {{noun}} #{{id}}",
+    "editRow": "Edit {{noun}} {{id}}",
+    "deleteTooltip": "Delete {{noun}}",
+    "deleteRow": "Delete {{noun}} {{id}}",
+    "deleteConfirm": "Are you sure you want to delete this {{noun}}?",
+    "deleteError": "Could not delete this {{noun}}.",
+    "loadError": "Could not load the {{noun}} list."
+  },
+  "adminUsersPage": {
+    "title": "Users",
+    "noun": "user",
+    "nounGender": ""
+  },
+  "adminAlbumsPage": {
+    "title": "Albums",
+    "noun": "album",
+    "nounGender": "",
+    "deleteWarning": "All of its photos will be deleted too."
+  },
+  "adminPhotosPage": {
+    "title": "Photos",
+    "noun": "photo",
+    "nounGender": ""
+  },
+  "adminOrdersPage": {
+    "title": "Orders",
+    "orderNumber": "Order number",
+    "name": "Name",
+    "lastName": "Last name",
+    "email": "Email",
+    "clear": "Clear",
+    "empty": "No orders found",
+    "loadError": "Could not load the orders.",
+    "updateError": "Could not update {{number}}."
+  },
+  "adminStatisticsPage": {
+    "title": "Statistics",
+    "orders": "Orders",
+    "ordersPerDay": "Orders per day",
+    "ordersPerMonth": "Orders per month",
+    "ordersByStatus": "Orders by status",
+    "noOrders": "No orders",
+    "totalOrders_one": "total order",
+    "totalOrders_other": "total orders",
+    "sales": "Sales",
+    "completedOnly": "Only completed orders are included.",
+    "totalSales": "Total sales",
+    "customers": "Customers",
+    "averageSale": "Average sale",
+    "salesPerDay": "Sales per day",
+    "salesPerMonth": "Sales per month",
+    "topPhotos": "Top photos sold",
+    "noPhotosSold": "No photos sold in this period",
+    "photosSold": "{{name}}, photos sold",
+    "year": "Year",
+    "allYears": "All years",
+    "month": "Month",
+    "allMonths": "All months",
+    "loadError": "Could not load the statistics."
+  }
+}

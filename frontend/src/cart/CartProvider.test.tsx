@@ -3,7 +3,8 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { deferred, mockApi, networkError, reply, requests } from '../../test/api';
 import { SIZES, makeCartItem, makePhoto } from '../../test/fixtures';
 import CartProvider from './CartProvider';
-import { type CartItem, useCart } from './CartContext';
+import { useCart } from './CartContext';
+import type { CartItem } from '../interfaces/Interfaces';
 
 const wrapper = ({ children }: { children: ReactNode }) => <CartProvider>{children}</CartProvider>;
 

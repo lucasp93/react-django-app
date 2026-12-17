@@ -1,4 +1,5 @@
 import { ReactNode, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Alert from '@mui/material/Alert';
 import CircularProgress from '@mui/material/CircularProgress';
 import LinearProgress from '@mui/material/LinearProgress';
@@ -9,45 +10,16 @@ import Typography from '@mui/material/Typography';
 import { LineChart } from '@mui/x-charts/LineChart';
 import { PieChart } from '@mui/x-charts/PieChart';
 import { apiFetch, errorMessage } from '../auth/api';
-import { CURRENCY_SYMBOL, formatPrice } from '../cart/CartContext';
-import { ORDER_STATUSES } from '../components/orderStatus';
-import { OrderStatus } from '../interfaces/Interfaces';
-
-/** Empty for all of them. A month always has a year. */
-interface Period {
-    /** Such as 2026. */
-    year: string;
-    /** Two digits, such as 01. */
-    month: string;
-}
-
-type TimelinePoint = Record<OrderStatus, number> & {
-    /** First day of the month, or the day itself, such as 2026-12-01. */
-    date: string;
-    sales: string;
-};
-
-interface Statistics {
-    /** The ones with orders, such as 2026-12, oldest first. */
-    months: string[];
-    statuses: Record<OrderStatus, number>;
-    sales: string;
-    customers: number;
-    average_sale: string;
-    timeline: TimelinePoint[];
-    top_photos: { name: string; sold: number }[];
-}
-
-const LINE_COLOR = '#1976d2';
-/** Photos sold that fill the whole bar. */
-const MAX_SOLD = 100;
-const CHART_HEIGHT = 300;
-
-const compactNumber = new Intl.NumberFormat('en', { notation: 'compact' });
+import { formatPrice } from '../cart/CartContext';
+import { orderStatuses } from '../components/orderStatus';
+import { OrderStatus, PeriodFilterProps, Statistics, StatisticsPeriod, TimelineChartProps, TimelinePoint } from '../interfaces/Interfaces';
+import { COMPACT_NUMBER_FORMAT, CURRENCY_SYMBOL, ORDER_STATUSES, STATS_CHART_HEIGHT, STATS_LINE_COLOR, STATS_MAX_SOLD } from '../constants/app.constant';
 
 /** Without a time, the date would be read as UTC and could be the day before. */
 const parseDate = (date: string) => new Date(`${date}T00:00`);
-const formatDate = (date: string, options: Intl.DateTimeFormatOptions) => parseDate(date).toLocaleDateString('en', options);
+/** In the language chosen in the app, not the browser's. */
+const formatDate = (date: string, options: Intl.DateTimeFormatOptions, language = 'en') =>
+    parseDate(date).toLocaleDateString(language, options);
 
 const countOrders = (statuses: Record<OrderStatus, number>) =>
     ORDER_STATUSES.reduce((sum, { value }) => sum + statuses[value], 0);
@@ -70,25 +42,13 @@ function StatCard({ label, value }: { label: string; value: string }) {
     );
 }
 
-interface TimelineChartProps {
-    label: string;
-    /** Already formatted. */
-    dates: string[];
-    /** Null for the dates that have not come yet. */
-    values: (number | null)[];
-    formatValue: (value: number) => string;
-    formatTick: (value: number) => string;
-    /** Smallest distance between the values on the axis. */
-    minStep?: number;
-}
-
 function TimelineChart({ label, dates, values, formatValue, formatTick, minStep }: TimelineChartProps) {
     // A line needs two points: show a dot when there is only one.
     const showMark = values.filter((value) => value !== null).length === 1;
 
     return (
         <LineChart
-            height={CHART_HEIGHT}
+            height={STATS_CHART_HEIGHT}
             margin={{ left: 0, right: 36 }}
             hideLegend
             grid={{ horizontal: true }}
@@ -104,7 +64,7 @@ function TimelineChart({ label, dates, values, formatValue, formatTick, minStep 
                 valueFormatter: formatTick,
             }]}
             series={[{
-                label, color: LINE_COLOR, curve: 'linear', showMark, data: values,
+                label, color: STATS_LINE_COLOR, curve: 'linear', showMark, data: values,
                 valueFormatter: (value) => (value === null ? null : formatValue(value)),
             }]}
         />
@@ -112,6 +72,8 @@ function TimelineChart({ label, dates, values, formatValue, formatTick, minStep 
 }
 
 function StatusChart({ statuses }: { statuses: Statistics['statuses'] }) {
+    const { t } = useTranslation();
+    const statusList = orderStatuses(t);
     const total = countOrders(statuses);
     const percentage = (count: number) => `${total ? Math.round((count / total) * 100) : 0}%`;
 
@@ -126,18 +88,18 @@ function StatusChart({ statuses }: { statuses: Statistics['statuses'] }) {
                         innerRadius: '68%',
                         outerRadius: '100%',
                         data: total
-                            ? ORDER_STATUSES.map(({ value, label, color }) => ({ id: value, label, color, value: statuses[value] }))
-                            : [{ id: 'none', label: 'No orders', color: '#e5e7eb', value: 1 }],
+                            ? statusList.map(({ value, label, color }) => ({ id: value, label, color, value: statuses[value] }))
+                            : [{ id: 'none', label: t('adminStatisticsPage.noOrders'), color: '#e5e7eb', value: 1 }],
                         valueFormatter: ({ value }) => (total ? `${value} (${percentage(value)})` : '0'),
                     }]}
                 />
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                     <span className="text-4xl font-medium">{total}</span>
-                    <span className="text-sm text-gray-600">{total === 1 ? 'total order' : 'total orders'}</span>
+                    <span className="text-sm text-gray-600">{t('adminStatisticsPage.totalOrders', { count: total })}</span>
                 </div>
             </div>
             <ul className="mt-4">
-                {ORDER_STATUSES.map(({ value, label, color }) => (
+                {statusList.map(({ value, label, color }) => (
                     <li key={value} className="flex items-center gap-2 py-1">
                         <span className="size-3 rounded-full" style={{ backgroundColor: color }} />
                         <span className="grow">{label}</span>
@@ -151,7 +113,8 @@ function StatusChart({ statuses }: { statuses: Statistics['statuses'] }) {
 }
 
 function TopPhotos({ photos }: { photos: Statistics['top_photos'] }) {
-    if (photos.length === 0) return <Typography className="text-gray-600">No photos sold in this period</Typography>;
+    const { t } = useTranslation();
+    if (photos.length === 0) return <Typography className="text-gray-600">{t('adminStatisticsPage.noPhotosSold')}</Typography>;
     return (
         <ul className="flex flex-col gap-5">
             {photos.map(({ name, sold }, index) => (
@@ -159,12 +122,12 @@ function TopPhotos({ photos }: { photos: Statistics['top_photos'] }) {
                 <li key={`${name}-${index}`}>
                     <div className="mb-1 flex justify-between gap-4">
                         <span className="truncate">{name}</span>
-                        <span className="font-medium tabular-nums">{sold > MAX_SOLD ? `+${MAX_SOLD}` : sold}</span>
+                        <span className="font-medium tabular-nums">{sold > STATS_MAX_SOLD ? `+${STATS_MAX_SOLD}` : sold}</span>
                     </div>
                     <LinearProgress
                         variant="determinate"
-                        value={Math.min((sold / MAX_SOLD) * 100, 100)}
-                        aria-label={`${name}, photos sold`}
+                        value={Math.min((sold / STATS_MAX_SOLD) * 100, 100)}
+                        aria-label={t('adminStatisticsPage.photosSold', { name })}
                         className="h-2 rounded-full"
                     />
                 </li>
@@ -173,65 +136,61 @@ function TopPhotos({ photos }: { photos: Statistics['top_photos'] }) {
     );
 }
 
-function StatisticsContent({ statistics, period }: { statistics: Statistics; period: Period }) {
+function StatisticsContent({ statistics, period }: { statistics: Statistics; period: StatisticsPeriod }) {
+    const { t, i18n } = useTranslation();
     const { statuses, sales, customers, average_sale, timeline, top_photos } = statistics;
-    const interval = period.month ? 'day' : 'month';
+    const perDay = Boolean(period.month);
     const dates = timeline.map(({ date }) =>
-        formatDate(date, period.month ? { month: 'short', day: 'numeric' } : { month: 'short', year: 'numeric' }));
+        formatDate(date, perDay ? { month: 'short', day: 'numeric' } : { month: 'short', year: 'numeric' }, i18n.resolvedLanguage));
     const now = new Date();
     const valuesOf = (getValue: (point: TimelinePoint) => number) =>
         timeline.map((point) => (parseDate(point.date) > now ? null : getValue(point)));
 
     return (
         <>
-            <Typography variant="h5" component="h2">Orders</Typography>
+            <Typography variant="h5" component="h2">{t('adminStatisticsPage.orders')}</Typography>
             <div className="grid gap-4 lg:grid-cols-3">
-                <Panel title={`Orders per ${interval}`} className="lg:col-span-2">
+                <Panel title={t(perDay ? 'adminStatisticsPage.ordersPerDay' : 'adminStatisticsPage.ordersPerMonth')} className="lg:col-span-2">
                     <TimelineChart
-                        label="Orders"
+                        label={t('adminStatisticsPage.orders')}
                         dates={dates}
                         values={valuesOf(countOrders)}
                         formatValue={String}
-                        formatTick={(value) => compactNumber.format(value)}
+                        formatTick={(value) => COMPACT_NUMBER_FORMAT.format(value)}
                         minStep={1}
                     />
                 </Panel>
-                <Panel title="Orders by status"><StatusChart statuses={statuses} /></Panel>
+                <Panel title={t('adminStatisticsPage.ordersByStatus')}><StatusChart statuses={statuses} /></Panel>
             </div>
 
             <div>
-                <Typography variant="h5" component="h2">Sales</Typography>
-                <Typography variant="body2" className="text-gray-600">Only completed orders are included.</Typography>
+                <Typography variant="h5" component="h2">{t('adminStatisticsPage.sales')}</Typography>
+                <Typography variant="body2" className="text-gray-600">{t('adminStatisticsPage.completedOnly')}</Typography>
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
-                <StatCard label="Total sales" value={formatPrice(Number(sales))} />
-                <StatCard label="Customers" value={String(customers)} />
-                <StatCard label="Average sale" value={formatPrice(Number(average_sale))} />
+                <StatCard label={t('adminStatisticsPage.totalSales')} value={formatPrice(Number(sales))} />
+                <StatCard label={t('adminStatisticsPage.customers')} value={String(customers)} />
+                <StatCard label={t('adminStatisticsPage.averageSale')} value={formatPrice(Number(average_sale))} />
             </div>
             <div className="grid gap-4 lg:grid-cols-3">
-                <Panel title={`Sales per ${interval}`} className="lg:col-span-2">
+                <Panel title={t(perDay ? 'adminStatisticsPage.salesPerDay' : 'adminStatisticsPage.salesPerMonth')} className="lg:col-span-2">
                     <TimelineChart
-                        label="Sales"
+                        label={t('adminStatisticsPage.sales')}
                         dates={dates}
                         values={valuesOf((point) => Number(point.sales))}
                         formatValue={formatPrice}
-                        formatTick={(value) => `${CURRENCY_SYMBOL}${compactNumber.format(value)}`}
+                        formatTick={(value) => `${CURRENCY_SYMBOL}${COMPACT_NUMBER_FORMAT.format(value)}`}
                     />
                 </Panel>
-                <Panel title="Top photos sold"><TopPhotos photos={top_photos} /></Panel>
+                <Panel title={t('adminStatisticsPage.topPhotos')}><TopPhotos photos={top_photos} /></Panel>
             </div>
         </>
     );
 }
 
-interface PeriodFilterProps {
-    months: Statistics['months'];
-    value: Period;
-    onChange: (period: Period) => void;
-}
-
 /** Year and month selects, with only the ones that have orders. */
 function PeriodFilter({ months, value: { year, month }, onChange }: PeriodFilterProps) {
+    const { t, i18n } = useTranslation();
     const years = [...new Set(months.map((item) => item.slice(0, 4)))].reverse();
     // Each field shows its "all" option, which has an empty value.
     const slotProps = { select: { displayEmpty: true }, inputLabel: { shrink: true } };
@@ -240,7 +199,7 @@ function PeriodFilter({ months, value: { year, month }, onChange }: PeriodFilter
         <Paper className="flex w-full gap-4 self-center rounded-lg p-4 shadow-md sm:w-auto">
             <TextField
                 select
-                label="Year"
+                label={t('adminStatisticsPage.year')}
                 size="small"
                 value={year}
                 // Keep the month when the new year also has it.
@@ -248,12 +207,12 @@ function PeriodFilter({ months, value: { year, month }, onChange }: PeriodFilter
                 slotProps={slotProps}
                 className="grow sm:w-40"
             >
-                <MenuItem value="">All years</MenuItem>
+                <MenuItem value="">{t('adminStatisticsPage.allYears')}</MenuItem>
                 {years.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
             </TextField>
             <TextField
                 select
-                label="Month"
+                label={t('adminStatisticsPage.month')}
                 size="small"
                 disabled={!year}
                 value={month}
@@ -261,9 +220,9 @@ function PeriodFilter({ months, value: { year, month }, onChange }: PeriodFilter
                 slotProps={slotProps}
                 className="grow sm:w-40"
             >
-                <MenuItem value="">All months</MenuItem>
+                <MenuItem value="">{t('adminStatisticsPage.allMonths')}</MenuItem>
                 {months.filter((item) => year && item.startsWith(year)).map((item) => (
-                    <MenuItem key={item} value={item.slice(5)}>{formatDate(`${item}-01`, { month: 'long' })}</MenuItem>
+                    <MenuItem key={item} value={item.slice(5)}>{formatDate(`${item}-01`, { month: 'long' }, i18n.resolvedLanguage)}</MenuItem>
                 ))}
             </TextField>
         </Paper>
@@ -272,9 +231,10 @@ function PeriodFilter({ months, value: { year, month }, onChange }: PeriodFilter
 
 /** Order and sales figures. */
 function AdminStatistics() {
-    const [period, setPeriod] = useState<Period>({ year: '', month: '' });
+    const { t, i18n } = useTranslation();
+    const [period, setPeriod] = useState<StatisticsPeriod>({ year: '', month: '' });
     // Keeps the period it belongs to, as the previous one stays visible while loading.
-    const [loaded, setLoaded] = useState<{ period: Period; statistics: Statistics } | null>(null);
+    const [loaded, setLoaded] = useState<{ period: StatisticsPeriod; statistics: Statistics } | null>(null);
     const [error, setError] = useState('');
 
     useEffect(() => {
@@ -290,20 +250,20 @@ function AdminStatistics() {
                     setLoaded({ period, statistics: data });
                     setError('');
                 } else {
-                    setError(errorMessage(data, 'Could not load the statistics.'));
+                    setError(errorMessage(data, i18n.t('adminStatisticsPage.loadError')));
                 }
             })
             .catch(() => {
-                if (!stale) setError('Could not load the statistics.');
+                if (!stale) setError(i18n.t('adminStatisticsPage.loadError'));
             });
         return () => {
             stale = true;
         };
-    }, [period]);
+    }, [period, i18n]);
 
     return (
         <div className="flex w-full max-w-7xl flex-col gap-4">
-            <Typography variant="h4" component="h1" className="text-center">Statistics</Typography>
+            <Typography variant="h4" component="h1" className="text-center">{t('adminStatisticsPage.title')}</Typography>
             {loaded && <PeriodFilter months={loaded.statistics.months} value={period} onChange={setPeriod} />}
             {error && <Alert severity="error">{error}</Alert>}
             {!loaded && !error && <CircularProgress className="self-center" />}

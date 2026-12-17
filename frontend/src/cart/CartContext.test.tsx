@@ -1,5 +1,6 @@
 import { renderHook } from '@testing-library/react';
-import { CURRENCY_SYMBOL, MAX_QUANTITY, formatPrice, formatSize, useCart } from './CartContext';
+import { formatPrice, formatSize, useCart } from './CartContext';
+import { CURRENCY_SYMBOL, MAX_QUANTITY } from '../constants/app.constant';
 
 it('uses the limits and currency of the backend', () => {
     expect(MAX_QUANTITY).toBe(99);

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { Alert, Button, Typography } from "@mui/material";
 import AddIcon from '@mui/icons-material/Add';
@@ -8,6 +9,7 @@ import CardGrid from './CardGrid';
 import { Album } from '../interfaces/Interfaces';
 
 function AlbumGalleryContent({ event }: { event?: string }) {
+    const { t, i18n } = useTranslation();
     const [albums, setAlbums] = useState<Album[] | null>(null);
     const [error, setError] = useState('');
     const { isAdmin } = useAuth();
@@ -26,12 +28,12 @@ function AlbumGalleryContent({ event }: { event?: string }) {
                 if (!stale) setAlbums(data);
             })
             .catch(() => {
-                if (!stale) setError('Could not load the albums.');
+                if (!stale) setError(i18n.t('albumGallery.loadError'));
             });
         return () => {
             stale = true;
         };
-    }, [event]);
+    }, [event, i18n]);
 
     return (
         <div className="my-auto flex w-full flex-col gap-4">
@@ -44,13 +46,13 @@ function AlbumGalleryContent({ event }: { event?: string }) {
                         variant="contained"
                         startIcon={<AddIcon />}
                     >
-                        Add album
+                        {t('albumGallery.addAlbum')}
                     </Button>
                 </div>
             )}
-            <Typography variant="h5" component="h1" className="py-8 text-center capitalize">{event ?? 'Albums'}</Typography>
+            <Typography variant="h5" component="h1" className="py-8 text-center capitalize">{event ? t(`events.${event}`, { defaultValue: event }) : t('albumGallery.title')}</Typography>
             {error && <Alert severity="error">{error}</Alert>}
-            {albums?.length === 0 && <Typography variant="h5" component="p" className="py-8 text-center">No albums found</Typography>}
+            {albums?.length === 0 && <Typography variant="h5" component="p" className="py-8 text-center">{t('albumGallery.empty')}</Typography>}
             <CardGrid>
                 {albums?.map((album) => (
                     <AlbumGalleryItems key={album.id} album={album} />

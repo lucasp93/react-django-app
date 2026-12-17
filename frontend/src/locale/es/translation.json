@@ -1,0 +1,370 @@
+{
+  "common": {
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "sending": "Enviando...",
+    "delete": "Eliminar",
+    "total": "Total",
+    "keepShopping": "Seguir comprando",
+    "serverError": "No se pudo conectar con el servidor. Inténtalo de nuevo.",
+    "genericError": "Algo salió mal. Inténtalo de nuevo.",
+    "passwordsDoNotMatch": "Las contraseñas no coinciden."
+  },
+  "events": {
+    "wedding": "Boda",
+    "birthday": "Cumpleaños",
+    "family": "Familia"
+  },
+  "orderStatus": {
+    "completed": "Completado",
+    "pending": "Pendiente",
+    "cancelled": "Cancelado"
+  },
+  "navBar": {
+    "home": "Inicio",
+    "openMenu": "Abrir menú",
+    "portfolio": "Portafolio",
+    "info": "Información",
+    "experiences": "Experiencias",
+    "testimonials": "Testimonios",
+    "aboutMe": "Sobre mí",
+    "contact": "Contacto",
+    "openSettings": "Abrir ajustes",
+    "guest": "Invitado",
+    "login": "Iniciar sesión",
+    "logout": "Cerrar sesión",
+    "users": "Usuarios",
+    "albums": "Álbumes",
+    "photos": "Fotos",
+    "orders": "Pedidos",
+    "statistics": "Estadísticas",
+    "myOrders": "Mis pedidos",
+    "favorites": "Favoritos"
+  },
+  "languageSelector": {
+    "changeLanguage": "Cambiar idioma",
+    "current": "Idioma: {{name}}"
+  },
+  "appFooter": {
+    "rights": "©{{year}} {{name}} | Todos los derechos reservados"
+  },
+  "appNavRouter": {
+    "title": "Gestor de usuarios",
+    "list": "Lista",
+    "create": "Crear"
+  },
+  "passwordField": {
+    "show": "Mostrar {{field}}",
+    "hide": "Ocultar {{field}}"
+  },
+  "cartButton": {
+    "openCart": "Abrir carrito",
+    "openCartCount": "Abrir carrito, {{count}} fotos",
+    "cart": "Carrito",
+    "title": "Tu carrito",
+    "closeCart": "Cerrar carrito",
+    "checkout": "Pagar"
+  },
+  "cartItems": {
+    "empty": "Tu carrito está vacío",
+    "remove": "Quitar {{item}}",
+    "decrease": "Disminuir {{item}}",
+    "increase": "Aumentar {{item}}"
+  },
+  "cartProvider": {
+    "pricesError": "No se pudieron cargar los precios. Vuelve a cargar la página."
+  },
+  "sizeDialog": {
+    "title": "Elige un tamaño para {{name}}",
+    "addToCart": "Añadir al carrito"
+  },
+  "finishOrderDialog": {
+    "title": "Tus datos",
+    "firstName": "Nombre",
+    "lastName": "Apellidos",
+    "phone": "Número de teléfono",
+    "email": "Correo electrónico",
+    "placeOrder": "Realizar pedido",
+    "sessionExpired": "Tu sesión ha caducado. Vuelve a intentarlo para pedir sin cuenta, o inicia sesión primero.",
+    "unavailablePhotos": "Algunas fotos ya no están disponibles y se han quitado de tu carrito. Revísalo antes de terminar."
+  },
+  "loginPage": {
+    "title": "Iniciar sesión",
+    "accountCreated": "Cuenta creada. Ya puedes iniciar sesión.",
+    "passwordChanged": "Contraseña cambiada. Inicia sesión con la nueva.",
+    "identifier": "Usuario o correo electrónico",
+    "password": "Contraseña",
+    "forgotPassword": "¿Olvidaste o quieres cambiar tu contraseña?",
+    "submit": "Iniciar sesión",
+    "noAccount": "¿No tienes una cuenta?",
+    "signUp": "Regístrate",
+    "error": "No se pudo iniciar sesión."
+  },
+  "registerPage": {
+    "title": "Crear una cuenta",
+    "username": "Usuario",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "confirmPassword": "Confirmar contraseña",
+    "submit": "Registrarse",
+    "haveAccount": "¿Ya tienes una cuenta?",
+    "logIn": "Inicia sesión",
+    "error": "No se pudo crear la cuenta."
+  },
+  "resetPasswordPage": {
+    "title": "Restablecer contraseña",
+    "sent": "Te enviamos un correo con un enlace para cambiar tu contraseña.",
+    "checkSpam": "Si no lo ves, revisa tu carpeta de spam.",
+    "sendAnother": "Enviar otro correo",
+    "instructions": "Introduce el correo de tu cuenta y te enviaremos un enlace para elegir una nueva contraseña.",
+    "email": "Correo electrónico",
+    "sendLink": "Enviar enlace",
+    "sendError": "No se pudo enviar el correo. Inténtalo de nuevo.",
+    "backToLogin": "Volver a iniciar sesión"
+  },
+  "resetConfirmPasswordPage": {
+    "title": "Elige una nueva contraseña",
+    "askNewLink": "Pedir un nuevo enlace",
+    "incompleteLink": "Este enlace no está completo. Ábrelo desde el correo, o pide uno nuevo.",
+    "newPassword": "Nueva contraseña",
+    "confirmNewPassword": "Confirmar nueva contraseña",
+    "submit": "Cambiar contraseña",
+    "error": "No se pudo cambiar la contraseña. Inténtalo de nuevo."
+  },
+  "checkoutPage": {
+    "title": "Finalizar compra",
+    "thankYou": "¡Gracias!",
+    "orderNumber": "Tu número de pedido es <strong>{{number}}</strong>",
+    "emailSent": "Enviamos los detalles del pedido a {{email}}.",
+    "emailNotSent": "Recibimos tu pedido, pero no se pudo enviar el correo de confirmación. Apunta tu número de pedido.",
+    "finishOrder": "Terminar pedido"
+  },
+  "contactPage": {
+    "title": "Capturemos momentos",
+    "intro": "Cuéntame la sesión que tienes en mente y te responderé por correo electrónico.",
+    "responseTime": "Tiempo de respuesta habitual: <strong>{{time}}</strong>",
+    "responseTimeValue": "24 a 48 horas",
+    "sent": "Tu mensaje se ha enviado. Recibirás una respuesta en {{email}} en un plazo de {{time}}.",
+    "sendAnother": "Enviar otro",
+    "name": "Nombre",
+    "email": "Correo electrónico",
+    "phone": "Teléfono",
+    "sessionType": "Tipo de sesión",
+    "other": "Otra",
+    "preferredDate": "Fecha preferida",
+    "message": "Mensaje",
+    "submit": "Enviar mensaje",
+    "getInTouch": "Contacta conmigo",
+    "getInTouchText": "Escríbeme o llámame, o rellena el formulario y te responderé por correo electrónico.",
+    "phoneLabel": "Teléfono",
+    "emailLabel": "Correo electrónico",
+    "addressLabel": "Estudio"
+  },
+  "aboutMePage": {
+    "title": "Sobre mí",
+    "photoAlt": "La fotógrafa o el fotógrafo",
+    "content": "¡Hola y bienvenido! Soy fotógrafo y me encanta contar las historias de personas reales: la risa nerviosa antes de la ceremonia, las velas de la tarta, el abrazo que nadie planeó.\n\nMi interés por la fotografía empezó con una vieja cámara familiar y mucha película desperdiciada. Con el tiempo esa afición se convirtió en mi trabajo, y hoy fotografío bodas, cumpleaños y sesiones familiares.\n\nMe gusta trabajar de forma tranquila y natural, con indicaciones sencillas y mucho espacio para que seáis vosotros mismos. Mi objetivo es que disfrutéis del día y que las fotos os lleven de vuelta a él cada vez que las veáis.\n\nSi tienes una idea en mente, o simplemente quieres saber más, envíame un mensaje desde la página de contacto. Me encantará saber de ti."
+  },
+  "experiencesPage": {
+    "title": "La experiencia",
+    "subtitle": "Qué esperar el día de tu sesión de fotos.",
+    "arrive": {
+      "title": "Llegar y acomodarse",
+      "text": "Nos encontramos en el lugar, repasamos el plan del día y buscamos la mejor luz. No hay prisa: los primeros minutos son para sentirse cómodos delante de la cámara."
+    },
+    "enjoy": {
+      "title": "Disfrutar de la sesión",
+      "text": "Una mezcla relajada de retratos guiados y momentos naturales. Recibes indicaciones sencillas cuando las necesitas, y mucho espacio para ser vosotros mismos."
+    },
+    "relive": {
+      "title": "Revivir el día",
+      "text": "Terminamos con las últimas fotos que queráis. Después se seleccionan las mejores fotos, se editan con cuidado y se comparten contigo en un álbum online."
+    }
+  },
+  "testimonialsPage": {
+    "title": "Testimonios",
+    "averageRating": "valoración media de las opiniones de clientes",
+    "reviews": {
+      "laura": {
+        "client": "Laura y Daniel",
+        "text": "Nos olvidamos de que la cámara estaba ahí. Cada vez que miramos el álbum encontramos otro pequeño momento del día que se nos había escapado."
+      },
+      "marta": {
+        "client": "Marta",
+        "text": "Los niños se lo pasaron genial, y nosotros también. Las fotos están llenas de risas y reflejan exactamente cómo se vivió la fiesta."
+      },
+      "wilson": {
+        "client": "La familia Wilson",
+        "text": "Paciente, simpático y fácil de trabajar. Por fin tenemos una foto familiar en la que todos sonríen."
+      }
+    },
+    "photoAlt": "Foto de la sesión de {{client}}"
+  },
+  "albumGallery": {
+    "title": "Álbumes",
+    "addAlbum": "Añadir álbum",
+    "loadError": "No se pudieron cargar los álbumes.",
+    "empty": "No se encontraron álbumes"
+  },
+  "albumGalleryItem": {
+    "author": "Autor: {{author}}"
+  },
+  "photoGallery": {
+    "loadError": "No se pudieron cargar las fotos.",
+    "empty": "Todavía no hay fotos destacadas"
+  },
+  "photoGalleryItem": {
+    "viewAlbum": "Ver el álbum de {{name}}",
+    "maximize": "Ampliar {{name}}",
+    "addToCart": "Añadir {{name}} al carrito",
+    "favorite": "Marcar {{name}} como favorita"
+  },
+  "photoGrid": {
+    "loadError": "No se pudieron cargar las fotos.",
+    "favoritesError": "No se pudieron actualizar tus favoritos."
+  },
+  "ordersTable": {
+    "order": "Pedido",
+    "date": "Fecha",
+    "name": "Nombre",
+    "lastName": "Apellidos",
+    "email": "Correo electrónico",
+    "phone": "Teléfono",
+    "status": "Estado",
+    "photos": "Fotos",
+    "details": "Detalles",
+    "statusOf": "Estado de {{number}}",
+    "view": "Ver {{number}}"
+  },
+  "albumPhotosPage": {
+    "empty": "No se encontraron fotos",
+    "addPhoto": "Añadir foto"
+  },
+  "albumCreatePage": {
+    "title": "Nuevo álbum"
+  },
+  "photoCreatePage": {
+    "title": "Nueva foto",
+    "albumNotFound": "Este álbum no existe."
+  },
+  "favoritesPage": {
+    "title": "Favoritos",
+    "empty": "Todavía no tienes fotos favoritas"
+  },
+  "userOrdersPage": {
+    "title": "Mis pedidos",
+    "empty": "Todavía no tienes pedidos",
+    "loadError": "No se pudieron cargar tus pedidos."
+  },
+  "requireAdmin": {
+    "noAccess": "Necesitas una cuenta de administrador para acceder a esta página."
+  },
+  "resources": {
+    "id": "ID",
+    "username": "Usuario",
+    "email": "Correo electrónico",
+    "role": "Rol",
+    "firstName": "Nombre",
+    "lastName": "Apellidos",
+    "phone": "Teléfono",
+    "password": "Contraseña",
+    "joined": "Alta",
+    "name": "Nombre",
+    "event": "Evento",
+    "author": "Autor",
+    "created": "Creado",
+    "image": "Imagen",
+    "album": "Álbum",
+    "featured": "Destacada",
+    "albumListError": "No se pudo cargar la lista de álbumes.",
+    "roles": {
+      "admin": "Administrador",
+      "editor": "Editor",
+      "user": "Usuario"
+    }
+  },
+  "imageField": {
+    "fromUrl": "Añadir URL",
+    "fromDevice": "Subir desde el dispositivo",
+    "dropHere": "Arrastra una foto aquí, o",
+    "chooseFile": "elige un archivo",
+    "fileInput": "{{label}}: archivo del dispositivo",
+    "onlyImages": "Solo se pueden subir archivos de imagen.",
+    "currentFile": "Archivo actual: {{path}}",
+    "removeFile": "Quitar {{name}}",
+    "uploadUnavailable": "Todavía no se pueden subir fotos desde el dispositivo. Por ahora, añade una URL."
+  },
+  "resourceForm": {
+    "newOptional": "Nueva {{field}} (opcional)"
+  },
+  "adminResourcePage": {
+    "actions": "Acciones",
+    "new": "Nuevo {{noun}}",
+    "new_female": "Nueva {{noun}}",
+    "edit": "Editar {{noun}}",
+    "editTitle": "Editar {{noun}} n.º {{id}}",
+    "editRow": "Editar {{noun}} {{id}}",
+    "deleteTooltip": "Eliminar {{noun}}",
+    "deleteRow": "Eliminar {{noun}} {{id}}",
+    "deleteConfirm": "¿Seguro que quieres eliminar este {{noun}}?",
+    "deleteConfirm_female": "¿Seguro que quieres eliminar esta {{noun}}?",
+    "deleteError": "No se pudo eliminar este {{noun}}.",
+    "deleteError_female": "No se pudo eliminar esta {{noun}}.",
+    "loadError": "No se pudo cargar la lista de {{title}}."
+  },
+  "adminUsersPage": {
+    "title": "Usuarios",
+    "noun": "usuario",
+    "nounGender": ""
+  },
+  "adminAlbumsPage": {
+    "title": "Álbumes",
+    "noun": "álbum",
+    "nounGender": "",
+    "deleteWarning": "También se eliminarán todas sus fotos."
+  },
+  "adminPhotosPage": {
+    "title": "Fotos",
+    "noun": "foto",
+    "nounGender": "female"
+  },
+  "adminOrdersPage": {
+    "title": "Pedidos",
+    "orderNumber": "Número de pedido",
+    "name": "Nombre",
+    "lastName": "Apellidos",
+    "email": "Correo electrónico",
+    "clear": "Limpiar",
+    "empty": "No se encontraron pedidos",
+    "loadError": "No se pudieron cargar los pedidos.",
+    "updateError": "No se pudo actualizar {{number}}."
+  },
+  "adminStatisticsPage": {
+    "title": "Estadísticas",
+    "orders": "Pedidos",
+    "ordersPerDay": "Pedidos por día",
+    "ordersPerMonth": "Pedidos por mes",
+    "ordersByStatus": "Pedidos por estado",
+    "noOrders": "Sin pedidos",
+    "totalOrders_one": "pedido en total",
+    "totalOrders_many": "pedidos en total",
+    "totalOrders_other": "pedidos en total",
+    "sales": "Ventas",
+    "completedOnly": "Solo se incluyen los pedidos completados.",
+    "totalSales": "Ventas totales",
+    "customers": "Clientes",
+    "averageSale": "Venta media",
+    "salesPerDay": "Ventas por día",
+    "salesPerMonth": "Ventas por mes",
+    "topPhotos": "Fotos más vendidas",
+    "noPhotosSold": "No se vendieron fotos en este periodo",
+    "photosSold": "{{name}}, fotos vendidas",
+    "year": "Año",
+    "allYears": "Todos los años",
+    "month": "Mes",
+    "allMonths": "Todos los meses",
+    "loadError": "No se pudieron cargar las estadísticas."
+  }
+}

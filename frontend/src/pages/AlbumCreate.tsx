@@ -1,9 +1,12 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import ResourceForm from '../admin/ResourceForm';
-import { ALBUM_FIELDS } from '../admin/resources';
+import { albumFields } from '../admin/resources';
+import { SINGLE_COLUMN_FORM_GRID } from '../constants/app.constant';
 
 function AlbumCreate() {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const { state } = useLocation();
     const [error, setError] = useState('');
@@ -13,14 +16,16 @@ function AlbumCreate() {
     return (
         <div className="w-full max-w-3xl">
             <ResourceForm
-                title="New album"
+                title={t('albumCreatePage.title')}
                 endpoint="/api/albums/"
-                fields={ALBUM_FIELDS}
+                fields={albumFields(t)}
                 initialValues={{ event: state?.event ?? '' }}
                 error={error}
                 onError={setError}
                 onSaved={goBack}
                 onCancel={goBack}
+                gridClassName={SINGLE_COLUMN_FORM_GRID}
+                centeredActions
             />
         </div>
     );

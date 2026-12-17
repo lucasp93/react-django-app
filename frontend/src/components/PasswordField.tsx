@@ -1,18 +1,19 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
-import TextField, { TextFieldProps } from '@mui/material/TextField';
+import TextField from '@mui/material/TextField';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
-
-type PasswordFieldProps = Omit<TextFieldProps, 'type' | 'label' | 'slotProps'> & { label: string };
+import { PasswordFieldProps } from '../interfaces/Interfaces';
 
 /** Password input with a button to show what was typed. It starts hidden. */
 function PasswordField({ label, ...props }: PasswordFieldProps) {
+    const { t } = useTranslation();
     const [visible, setVisible] = useState(false);
-    const action = visible ? 'Hide' : 'Show';
     // "Show new password", without the "(optional)" of the label.
     const name = label.replace(/ \(.*\)$/, '').toLowerCase();
+    const action = t(visible ? 'passwordField.hide' : 'passwordField.show', { field: name });
 
     return (
         <TextField
@@ -24,8 +25,8 @@ function PasswordField({ label, ...props }: PasswordFieldProps) {
                     endAdornment: (
                         <InputAdornment position="end">
                             <IconButton
-                                aria-label={`${action} ${name}`}
-                                title={`${action} ${name}`}
+                                aria-label={action}
+                                title={action}
                                 disabled={props.disabled}
                                 // Keeps the cursor in the input, and phone keyboards open.
                                 onMouseDown={(event) => event.preventDefault()}

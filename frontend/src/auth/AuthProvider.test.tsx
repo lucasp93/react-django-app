@@ -4,8 +4,8 @@ import { deferred, lastRequest, mockApi, networkError, reply, replyText, request
 import { ADMIN, EDITOR, MEMBER } from '../../test/fixtures';
 import AuthProvider from './AuthProvider';
 import { useAuth } from './AuthContext';
-import { SESSION_EXPIRED_EVENT, TOKEN_KEY, clearToken, getToken, setToken } from './api';
-import { IDLE_TIMEOUT_MS, SESSION_IDLE_EVENT } from './inactivity';
+import { clearToken, getToken, setToken } from './api';
+import { IDLE_TIMEOUT_MS, SESSION_EXPIRED_EVENT, SESSION_IDLE_EVENT, TOKEN_KEY } from '../constants/app.constant';
 
 const wrapper = ({ children }: { children: ReactNode }) => <AuthProvider>{children}</AuthProvider>;
 const renderAuth = () => renderHook(() => useAuth(), { wrapper });

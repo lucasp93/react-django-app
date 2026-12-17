@@ -2,8 +2,8 @@ import { screen } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import { ADMIN, EDITOR, MEMBER } from '../../test/fixtures';
 import { renderApp } from '../../test/render';
-import type { AuthContextValue } from './AuthContext';
 import RequireAdmin from './RequireAdmin';
+import type { AuthContextValue } from '../interfaces/Interfaces';
 
 function renderGuard(auth: Partial<AuthContextValue>) {
     return renderApp(

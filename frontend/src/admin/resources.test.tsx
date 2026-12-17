@@ -2,26 +2,44 @@ import { renderHook, waitFor } from '@testing-library/react';
 import type { GridColDef } from '@mui/x-data-grid';
 import { deferred, mockApi, networkError, reply, requests } from '../../test/api';
 import { makeAlbum } from '../../test/fixtures';
+import i18n from '../i18n';
 import {
-    ALBUM_COLUMNS,
-    ALBUM_FIELDS,
-    EVENT_OPTIONS,
-    USER_COLUMNS,
-    USER_FIELDS,
+    albumColumns,
+    albumFields,
+    eventOptions,
+    userColumns,
+    userFields,
     photoColumns,
     photoFields,
     useAlbumOptions,
 } from './resources';
-import type { FieldConfig } from './types';
+import type { FieldConfig } from '../interfaces/Interfaces';
 
 const OPTIONS = [{ value: '1', label: 'Summer' }];
+const t = i18n.t;
+const USER_FIELDS = userFields(t);
+const USER_COLUMNS = userColumns(t);
+const ALBUM_FIELDS = albumFields(t);
+const ALBUM_COLUMNS = albumColumns(t);
+const EVENT_OPTIONS = eventOptions(t);
 
 const summary = (fields: FieldConfig[]) =>
     fields.map(({ name, type = 'text', required = false }) => [name, type, required]);
 const names = (columns: GridColDef[]) => columns.map(({ field }) => field);
 
 it('offers the events of the API', () => {
-    expect(EVENT_OPTIONS.map(({ value }) => value)).toEqual(['wedding', 'birthday', 'family']);
+    expect(EVENT_OPTIONS).toEqual([
+        { value: 'wedding', label: 'Wedding' },
+        { value: 'birthday', label: 'Birthday' },
+        { value: 'family', label: 'Family' },
+    ]);
+});
+
+it('translates the labels to the chosen language', async () => {
+    await i18n.changeLanguage('es');
+    expect(eventOptions(t).map(({ label }) => label)).toEqual(['Boda', 'Cumpleaños', 'Familia']);
+    expect(userFields(t)[0].label).toBe('Usuario');
+    expect(albumColumns(t).map(({ headerName }) => headerName)).toEqual(['ID', 'Nombre', 'Evento', 'Autor', 'Creado']);
 });
 
 describe('users', () => {
@@ -50,7 +68,7 @@ describe('users', () => {
 describe('albums', () => {
     it('has the fields the API takes', () => {
         expect(summary(ALBUM_FIELDS)).toEqual([['name', 'text', true], ['event', 'select', true], ['author', 'text', true]]);
-        expect(ALBUM_FIELDS[1].options).toBe(EVENT_OPTIONS);
+        expect(ALBUM_FIELDS[1].options).toEqual(EVENT_OPTIONS);
     });
 
     it('lists its columns', () => {
@@ -60,23 +78,23 @@ describe('albums', () => {
 
 describe('photos', () => {
     it('has the fields the API takes', () => {
-        const fields = photoFields(OPTIONS);
+        const fields = photoFields(t, OPTIONS);
         expect(summary(fields)).toEqual([
             ['name', 'text', true],
             ['author', 'text', true],
-            ['url', 'url', true],
             ['album', 'select', true],
             ['featured', 'checkbox', false],
+            ['url', 'image', true],
         ]);
-        expect(fields[3].options).toBe(OPTIONS);
+        expect(fields[2].options).toBe(OPTIONS);
     });
 
     it('lists its columns', () => {
-        expect(names(photoColumns(OPTIONS))).toEqual(['id', 'name', 'author', 'album', 'featured', 'url', 'created_at']);
+        expect(names(photoColumns(t, OPTIONS))).toEqual(['id', 'name', 'author', 'album', 'featured', 'url', 'created_at']);
     });
 
     it.each([[1, 'Summer'], [9, 9]])('shows album %s as %s', (id, shown) => {
-        const column = photoColumns(OPTIONS).find(({ field }) => field === 'album')!;
+        const column = photoColumns(t, OPTIONS).find(({ field }) => field === 'album')!;
         const getValue = column.valueGetter as unknown as (value: number) => unknown;
         expect(getValue(id)).toBe(shown);
     });
@@ -85,7 +103,7 @@ describe('photos', () => {
 describe.each([
     ['date_joined', USER_COLUMNS],
     ['created_at', ALBUM_COLUMNS],
-    ['created_at', photoColumns(OPTIONS)],
+    ['created_at', photoColumns(t, OPTIONS)],
 ] as [string, GridColDef[]][])('the %s column (%#)', (field, columns) => {
     const format = columns.find((column) => column.field === field)!.valueFormatter as unknown as (value: string | null) => string;
 

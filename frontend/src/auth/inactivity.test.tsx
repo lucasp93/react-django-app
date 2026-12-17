@@ -1,5 +1,6 @@
 import { setToken, clearToken } from './api';
-import { IDLE_TIMEOUT_MS, PING_INTERVAL_MS, isIdle, markActive, watchActivity } from './inactivity';
+import { isIdle, markActive, watchActivity } from './inactivity';
+import { IDLE_TIMEOUT_MS, PING_INTERVAL_MS } from '../constants/app.constant';
 
 const MINUTE = 60_000;
 const onIdle = jest.fn();

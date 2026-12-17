@@ -2,8 +2,8 @@ import { act, screen } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { MEMBER } from '../../test/fixtures';
 import { renderApp } from '../../test/render';
-import type { AuthContextValue } from '../auth/AuthContext';
 import Login from './Login';
+import type { AuthContextValue } from '../interfaces/Interfaces';
 
 async function renderLogin(auth: Partial<AuthContextValue> = {}, state?: object) {
     const view = renderApp(<Login />, { route: { pathname: '/login', state }, path: '/login', auth });

@@ -1,8 +1,6 @@
-import { OrderStatus } from '../interfaces/Interfaces';
+import { Translate } from '../interfaces/Interfaces';
+import { ORDER_STATUSES } from '../constants/app.constant';
 
-/** In the order they are listed and stacked. The colors stay distinct for color-blind people. */
-export const ORDER_STATUSES: { value: OrderStatus; label: string; color: string }[] = [
-    { value: 'completed', label: 'Completed', color: '#00b894' },
-    { value: 'pending', label: 'Pending', color: '#f2a600' },
-    { value: 'cancelled', label: 'Cancelled', color: '#ec4647' },
-];
+/** The statuses with their labels in the current language. */
+export const orderStatuses = (t: Translate) =>
+    ORDER_STATUSES.map((status) => ({ ...status, label: t(`orderStatus.${status.value}`) }));

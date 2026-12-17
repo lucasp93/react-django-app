@@ -69,3 +69,30 @@ describe('favorite button', () => {
         expect(screen.getByRole('button', { name: 'Favorite Beach' })).toBeDisabled();
     });
 });
+
+describe('details', () => {
+    it('shows the name and the author over the photo, without hover', () => {
+        renderItem({ author: 'Ann' });
+        const name = screen.getByText('Beach');
+        const author = screen.getByText('Ann');
+        expect(name.parentElement).toBe(author.parentElement);
+        // Centered at the bottom of the photo, and never hidden until hover.
+        expect(name.parentElement).toHaveClass('absolute', 'bottom-0', 'items-center', 'text-center');
+        expect(name.parentElement!.className).not.toMatch(/opacity-0/);
+    });
+
+    it('shows only the author name, without a label', () => {
+        renderItem({ author: 'Ann' });
+        expect(screen.queryByText(/Author/)).not.toBeInTheDocument();
+    });
+
+    it('can leave out the author', () => {
+        renderItem();
+        expect(screen.queryByText('Ann')).not.toBeInTheDocument();
+    });
+
+    it('keeps the zoom on hover', () => {
+        renderItem({ author: 'Ann' });
+        expect(screen.getByRole('img', { name: 'Beach' })).toHaveClass('group-hover:scale-105');
+    });
+});

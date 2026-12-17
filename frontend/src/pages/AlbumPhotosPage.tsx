@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { Button, Typography } from "@mui/material";
 import AddIcon from '@mui/icons-material/Add';
@@ -7,6 +8,7 @@ import PhotoGrid from '../components/PhotoGrid';
 import { Album } from '../interfaces/Interfaces';
 
 function AlbumPhotosPage() {
+    const { t } = useTranslation();
     const { album_id } = useParams<{ album_id: string }>();
     const { isAdmin } = useAuth();
     const [album, setAlbum] = useState<Album | null>(null);
@@ -27,7 +29,7 @@ function AlbumPhotosPage() {
     return (
         <PhotoGrid
             endpoint={`/api/photos/?album_id=${album_id}`}
-            emptyMessage="No photos found"
+            emptyMessage={t('albumPhotosPage.empty')}
             header={
                 <>
                     {isAdmin && (
@@ -38,7 +40,7 @@ function AlbumPhotosPage() {
                                 variant="contained"
                                 startIcon={<AddIcon />}
                             >
-                                Add photo
+                                {t('albumPhotosPage.addPhoto')}
                             </Button>
                         </div>
                     )}

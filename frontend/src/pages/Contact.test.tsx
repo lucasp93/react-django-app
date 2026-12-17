@@ -1,7 +1,8 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { deferred, lastRequest, mockApi, networkError, reply, replyText, requests } from '../../test/api';
 import { choose, renderApp } from '../../test/render';
+import { CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_PHONE } from '../constants/app.constant';
 import Contact from './Contact';
 
 const URL = 'POST /api/contact/';
@@ -16,7 +17,8 @@ async function fillIn(user: UserEvent) {
 
 it('shows the form and the response time', () => {
     renderApp(<Contact />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Contact');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent("Let's capture moments");
+    expect(screen.getByTestId('PhotoCameraOutlinedIcon')).toBeInTheDocument();
     expect(screen.getByText(/Usual response time/)).toHaveTextContent(/hours/);
 });
 
@@ -99,4 +101,27 @@ it.each([
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
     expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue('Hello!');
     expect(screen.getByRole('button', { name: 'Send message' })).toBeEnabled();
+});
+
+it('shows the ways to get in touch beside the form', () => {
+    renderApp(<Contact />);
+    const panel = screen.getByRole('region', { name: 'Get in touch' });
+    expect(within(panel).getByRole('link', { name: CONTACT_PHONE })).toHaveAttribute('href', `tel:${CONTACT_PHONE.replace(/\s/g, '')}`);
+    expect(within(panel).getByRole('link', { name: CONTACT_EMAIL })).toHaveAttribute('href', `mailto:${CONTACT_EMAIL}`);
+    expect(within(panel).getByText(CONTACT_ADDRESS)).toBeVisible();
+    expect(within(panel).getByText(/Usual response time/)).toHaveTextContent(/hours/);
+    expect(panel).toHaveClass('bg-gray-100');
+    // The form comes after it, on a light grey background.
+    const form = screen.getByRole('textbox', { name: 'Message' }).closest('form')!;
+    expect(panel.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(form).toHaveClass('bg-gray-100');
+});
+
+it('keeps the ways to get in touch after sending', async () => {
+    mockApi({ [URL]: reply(204) });
+    const { user } = renderApp(<Contact />);
+    await fillIn(user);
+    await send(user);
+    await screen.findByText(/Your message was sent/);
+    expect(screen.getByRole('region', { name: 'Get in touch' })).toBeVisible();
 });

@@ -49,7 +49,11 @@ src/components/   Header, footer, galleries, photo cards, orders table and passw
 src/admin/        Form and table shared by the admin pages
 src/auth/         Session, inactivity, API requests and protected routes
 src/cart/         Cart, size selection and order form
-src/interfaces/   Shared TypeScript types
+src/interfaces/   Interfaces.tsx: every interface and type of the app, including component props
+src/constants/    app.constant.ts: every constant of the app, such as storage keys, menus and sample data
+src/locale/       Translations: en/translation.json and es/translation.json
+src/i18n.ts       Sets up i18next with the settings and the translations
+project.inlang/   settings.json: languages offered, default language and where the translations are
 test/             Setup and helpers of the tests
 ```
 
@@ -72,18 +76,22 @@ The way to `/reset-password` is "Forgot or change your password?" in the login p
 
 - **API requests:** use `apiFetch` from `src/auth/api.ts` when the response depends on the user. It sends the session token and logs out when the token expires. The public forms, such as login, sign-up and password reset, use `fetch`, so that an expired token doesn't get in their way.
 - **New admin page:** define its fields and columns in `src/admin/resources.ts` and render `AdminResourcePage`. Put the route inside `RequireAdmin`.
+- **Photo images:** the photo forms let admins choose between **Add URL** and **Upload from device** (choose a file or drag it). Uploading is not available yet: saving with a file shows a message and sends nothing. Once the app is deployed with cloud storage, implement `uploadImage()` in `src/admin/upload.ts` so it uploads the file and returns its storage path. That path is saved as the photo's `url`, and a saved `url` that doesn't start with `http(s)://` opens in the device option. The backend stores `url` in a `URLField`, which will need to accept storage paths too.
 - **Passwords:** use `PasswordField` from `src/components/PasswordField.tsx`, which has the button to show what was typed.
+- **Types and constants:** declare interfaces and types in `src/interfaces/Interfaces.tsx`, and module-level constants in `src/constants/app.constant.ts`, not in the file that uses them. Functions, React contexts and the i18n setup stay in their own files.
 - **Styles:** Material UI provides the components, and Tailwind handles layout, spacing and colors. Tailwind classes override Material UI's styles, so use `className` instead of `sx`.
 - **Sessions:** they close after 30 minutes without using the mouse, keyboard or touch screen, counting every open tab (`src/auth/inactivity.ts`). While the user is active, the app tells the backend at most every 30 seconds. A component that keeps personal details on screen should hide them on `SESSION_IDLE_EVENT`, as `Checkout` does. To change the time, also change `AUTH_IDLE_TIMEOUT` in the backend.
-- **Browser storage:** the session token, the time of the last activity and the cart are kept in `localStorage`.
+- **Translations:** the app uses [i18next](https://www.i18next.com/) with `react-i18next`, in English (the default) and Spanish. Users pick the language in the menu between the cart and the user icon. Never write text for users in the code: add it to **both** `src/locale/en/translation.json` and `src/locale/es/translation.json`, under the page or component that shows it (`"loginPage": { "title": "Log in" }`), and show it with `const { t } = useTranslation()` and `t('loginPage.title')`. Texts used in several places are under `common`, `events` and `orderStatus`. Outside components, use `i18n.t` from `src/i18n.ts`. A test checks that both files have the same keys. To add a language, add it to `project.inlang/settings.json`, create its folder in `src/locale` and import it in `src/i18n.ts`. Messages that come from the backend are not translated.
+- **Browser storage:** the session token, the time of the last activity, the cart and the chosen language are kept in `localStorage`.
 
 ## Content to edit
 
 | What | Where |
 |---|---|
-| Testimonials and rating (sample data) | `src/pages/Testimonials.tsx` |
-| Response time on the contact page | `src/pages/Contact.tsx` |
-| Session description | `src/pages/Experiences.tsx` |
+| Testimonials (sample data) | `testimonialsPage` in `src/locale/*/translation.json`; the rating in `TESTIMONIALS_RATING`, in `src/constants/app.constant.ts`. The photos come from the albums: one per event first (wedding, birthday, family), then other albums; each is the album's featured photo, or its first |
+| Contact details: phone, email and studio address (sample data) | `CONTACT_PHONE`, `CONTACT_EMAIL` and `CONTACT_ADDRESS` in `src/constants/app.constant.ts` |
+| Response time on the contact page | `contactPage.responseTimeValue` in `src/locale/*/translation.json` |
+| Session description | `experiencesPage` in `src/locale/*/translation.json` |
 | Home page carousel photos | The admin Photos page: mark them as Featured |
-| About Me photo and text (sample data) | `src/pages/AboutMe.tsx` |
+| About Me text (sample data) | `aboutMePage` in `src/locale/*/translation.json`; the photo in `ABOUT_ME_PHOTO_URL`, in `src/constants/app.constant.ts` |
 | Print prices | `apps/orders/pricing.py`, in the backend |

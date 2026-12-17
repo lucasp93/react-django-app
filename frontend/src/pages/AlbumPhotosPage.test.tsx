@@ -2,8 +2,8 @@ import { screen, waitFor } from '@testing-library/react';
 import { mockApi, networkError, reply, requests } from '../../test/api';
 import { ADMIN, EDITOR, MEMBER, makeAlbum, makePhoto } from '../../test/fixtures';
 import { renderApp } from '../../test/render';
-import type { User } from '../interfaces/Interfaces';
 import AlbumPhotosPage from './AlbumPhotosPage';
+import type { User } from '../interfaces/Interfaces';
 
 const renderPage = (user: User | null = null) =>
     renderApp(<AlbumPhotosPage />, { route: '/albums/1', path: '/albums/:album_id', auth: { user } });
@@ -47,4 +47,12 @@ it.each([null, MEMBER, EDITOR])('hides Add photo from everyone else (%#)', async
     await screen.findByRole('img', { name: 'Beach' });
     await screen.findByRole('heading', { name: 'Summer' });
     expect(screen.queryByRole('link', { name: 'Add photo' })).not.toBeInTheDocument();
+});
+
+it('shows the name and author of each photo over it', async () => {
+    renderApp(<AlbumPhotosPage />, { route: '/albums/1', path: '/albums/:album_id' });
+    const photo = makePhoto();
+    const name = await screen.findByText(photo.name);
+    expect(name.parentElement).toHaveTextContent(`${photo.name}${photo.author}`);
+    expect(screen.queryByText(/Author:/)).not.toBeInTheDocument();
 });

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import IconButton from '@mui/material/IconButton';
 import Paper from '@mui/material/Paper';
 import Tooltip from '@mui/material/Tooltip';
@@ -8,24 +9,13 @@ import EditIcon from '@mui/icons-material/Edit';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
 import { apiFetch, errorMessage } from '../auth/api';
 import ResourceForm from './ResourceForm';
-import { FieldConfig, ResourceItem } from './types';
-
-interface AdminResourcePageProps {
-    /** Plural heading, such as "Albums". */
-    title: string;
-    /** Singular name used in the form and in messages, such as "album". */
-    noun: string;
-    endpoint: string;
-    fields: FieldConfig[];
-    columns: GridColDef[];
-    /** Extra text for the delete confirmation. */
-    deleteWarning?: string;
-    /** An error from loading data the page depends on. */
-    loadError?: string;
-}
+import { dataGridLocaleText } from './dataGridLocale';
+import { AdminResourcePageProps, ResourceItem } from '../interfaces/Interfaces';
 
 /** Admin page for one model: a create/update form above the list of records. */
-function AdminResourcePage({ title, noun, endpoint, fields, columns, deleteWarning, loadError }: AdminResourcePageProps) {
+function AdminResourcePage({ title, noun, nounGender = '', endpoint, fields, columns, deleteWarning, loadError, formGridClassName }: AdminResourcePageProps) {
+    const { t, i18n } = useTranslation();
+    const nounOptions = { noun, title: title.toLowerCase(), context: nounGender };
     const [items, setItems] = useState<ResourceItem[]>([]);
     const [loading, setLoading] = useState(true);
     const [editing, setEditing] = useState<ResourceItem | null>(null);
@@ -36,15 +26,16 @@ function AdminResourcePage({ title, noun, endpoint, fields, columns, deleteWarni
 
     useEffect(() => {
         let stale = false;
+        const listError = i18n.t('adminResourcePage.loadError', { noun, title: title.toLowerCase() });
         apiFetch(endpoint)
             .then(async (response) => {
                 const data = await response.json().catch(() => null);
                 if (stale) return;
                 if (response.ok) setItems(data);
-                else setError(errorMessage(data, `Could not load the ${noun} list.`));
+                else setError(errorMessage(data, listError));
             })
             .catch(() => {
-                if (!stale) setError(`Could not load the ${noun} list.`);
+                if (!stale) setError(listError);
             })
             .finally(() => {
                 if (!stale) setLoading(false);
@@ -52,7 +43,7 @@ function AdminResourcePage({ title, noun, endpoint, fields, columns, deleteWarni
         return () => {
             stale = true;
         };
-    }, [endpoint, noun, listVersion]);
+    }, [endpoint, noun, title, listVersion, i18n]);
 
     const resetForm = () => {
         setEditing(null);
@@ -68,27 +59,27 @@ function AdminResourcePage({ title, noun, endpoint, fields, columns, deleteWarni
     };
 
     const handleDelete = async (item: ResourceItem) => {
-        const question = `Are you sure you want to delete this ${noun}?${deleteWarning ? ` ${deleteWarning}` : ''}`;
+        const question = `${t('adminResourcePage.deleteConfirm', nounOptions)}${deleteWarning ? ` ${deleteWarning}` : ''}`;
         if (!window.confirm(question)) return;
 
         setError('');
         try {
             const response = await apiFetch(`${endpoint}${item.id}/`, { method: 'DELETE' });
             if (!response.ok) {
-                setError(errorMessage(await response.json().catch(() => null), `Could not delete this ${noun}.`));
+                setError(errorMessage(await response.json().catch(() => null), t('adminResourcePage.deleteError', nounOptions)));
                 return;
             }
             // Only empty the form if it holds the deleted record, which may have changed while waiting.
             setEditing((current) => (current?.id === item.id ? null : current));
             setListVersion((current) => current + 1);
         } catch {
-            setError('Could not reach the server. Please try again.');
+            setError(t('common.serverError'));
         }
     };
 
     const actionsColumn: GridColDef<ResourceItem> = {
         field: 'actions',
-        headerName: 'Actions',
+        headerName: t('adminResourcePage.actions'),
         width: 110,
         sortable: false,
         filterable: false,
@@ -96,13 +87,13 @@ function AdminResourcePage({ title, noun, endpoint, fields, columns, deleteWarni
         disableExport: true,
         renderCell: ({ row }) => (
             <>
-                <Tooltip title={`Edit ${noun}`}>
-                    <IconButton color="primary" size="small" aria-label={`Edit ${noun} ${row.id}`} onClick={() => startEditing(row)}>
+                <Tooltip title={t('adminResourcePage.edit', nounOptions)}>
+                    <IconButton color="primary" size="small" aria-label={t('adminResourcePage.editRow', { ...nounOptions, id: row.id })} onClick={() => startEditing(row)}>
                         <EditIcon fontSize="small" />
                     </IconButton>
                 </Tooltip>
-                <Tooltip title={`Delete ${noun}`}>
-                    <IconButton color="error" size="small" aria-label={`Delete ${noun} ${row.id}`} onClick={() => handleDelete(row)}>
+                <Tooltip title={t('adminResourcePage.deleteTooltip', nounOptions)}>
+                    <IconButton color="error" size="small" aria-label={t('adminResourcePage.deleteRow', { ...nounOptions, id: row.id })} onClick={() => handleDelete(row)}>
                         <DeleteIcon fontSize="small" />
                     </IconButton>
                 </Tooltip>
@@ -115,7 +106,9 @@ function AdminResourcePage({ title, noun, endpoint, fields, columns, deleteWarni
             <Typography variant="h4" component="h1" className="text-center">{title}</Typography>
             <ResourceForm
                 key={`${editing?.id ?? 'new'}-${formVersion}`}
-                title={editing ? `Edit ${noun} #${editing.id}` : `New ${noun}`}
+                title={editing
+                    ? t('adminResourcePage.editTitle', { ...nounOptions, id: editing.id })
+                    : t('adminResourcePage.new', nounOptions)}
                 endpoint={endpoint}
                 fields={fields}
                 item={editing}
@@ -124,6 +117,7 @@ function AdminResourcePage({ title, noun, endpoint, fields, columns, deleteWarni
                 onSaved={resetForm}
                 onCancel={editing ? resetForm : undefined}
                 onDelete={editing ? () => handleDelete(editing) : undefined}
+                gridClassName={formGridClassName}
             />
             <Paper className="h-120 w-full overflow-hidden rounded-lg shadow-md">
                 <DataGrid
@@ -132,6 +126,7 @@ function AdminResourcePage({ title, noun, endpoint, fields, columns, deleteWarni
                     loading={loading}
                     pageSizeOptions={[5, 10, 25]}
                     initialState={{ pagination: { paginationModel: { pageSize: 10 } } }}
+                    localeText={dataGridLocaleText(i18n.resolvedLanguage)}
                     showToolbar
                     // The print preview cuts the table off, so only offer the CSV.
                     slotProps={{ toolbar: { printOptions: { disableToolbarButton: true } } }}

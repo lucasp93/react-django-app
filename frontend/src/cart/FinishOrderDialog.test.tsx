@@ -3,9 +3,9 @@ import type { UserEvent } from '@testing-library/user-event';
 import { deferred, lastRequest, mockApi, networkError, reply, replyText, requests } from '../../test/api';
 import { MEMBER, makeCartItem, makePlacedOrder } from '../../test/fixtures';
 import { renderApp } from '../../test/render';
-import type { User } from '../interfaces/Interfaces';
 import { setToken } from '../auth/api';
 import FinishOrderDialog from './FinishOrderDialog';
+import type { User } from '../interfaces/Interfaces';
 
 const ITEMS = [makeCartItem({ quantity: 2 }), makeCartItem({ photoId: 11, size: '8x10' })];
 const URL = 'POST /api/orders/';

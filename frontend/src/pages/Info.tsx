@@ -1,10 +1,13 @@
 // Experiences Testimonials
 // Birthday Family Wedding
 
+import { useTranslation } from 'react-i18next';
+
 function Info() {
+    const { t } = useTranslation();
     return (
         <div>
-            Portfolio
+            {t('navBar.portfolio')}
         </div>
     )
 }

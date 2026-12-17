@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { deferred, mockApi, networkError, reply, replyText, requests } from '../../test/api';
 import { ADMIN, EDITOR, MEMBER, makeAlbum } from '../../test/fixtures';
 import { renderApp } from '../../test/render';
-import type { User } from '../interfaces/Interfaces';
 import AlbumGallery from './AlbumGallery';
+import type { User } from '../interfaces/Interfaces';
 
 const renderAll = (user: User | null = null) =>
     renderApp(<AlbumGallery />, { route: '/albums', path: '/albums', auth: { user } });
@@ -29,7 +29,7 @@ it.each(['wedding', 'birthday', 'family'])('shows only the %s albums on their pa
     mockApi({ [`GET /api/albums/?event=${event}`]: [] });
     renderEvent(event);
     expect(await screen.findByText('No albums found')).toBeVisible();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(event);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(new RegExp(event, 'i'));
     expect(requests()).toHaveLength(1);
 });
 

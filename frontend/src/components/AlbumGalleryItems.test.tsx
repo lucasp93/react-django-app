@@ -40,3 +40,12 @@ it.each([
     expect(await screen.findByTestId('PhotoLibraryIcon')).toBeInTheDocument();
     expect(screen.queryByRole('img', { name: 'Summer' })).not.toBeInTheDocument();
 });
+
+it('zooms the cover in on hover, like the photos of an album', async () => {
+    mockApi({ 'GET /api/photos/?album_id=1': [makePhoto({ featured: true })] });
+    renderApp(<AlbumGalleryItems album={makeAlbum()} />);
+    const cover = await screen.findByRole('img', { name: 'Summer' });
+    expect(cover).toHaveClass('transition-transform', 'group-hover:scale-105');
+    expect(cover.parentElement).toHaveClass('overflow-hidden');
+    expect(cover.closest('.group')).toBeInTheDocument();
+});

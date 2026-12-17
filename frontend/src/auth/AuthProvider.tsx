@@ -1,8 +1,9 @@
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
-import { User } from '../interfaces/Interfaces';
 import { AuthContext } from './AuthContext';
-import { SESSION_EXPIRED_EVENT, TOKEN_KEY, apiFetch, clearToken, errorMessage, getToken, setToken } from './api';
-import { SESSION_IDLE_EVENT, isIdle, markActive, watchActivity } from './inactivity';
+import { apiFetch, clearToken, errorMessage, getToken, setToken } from './api';
+import { isIdle, markActive, watchActivity } from './inactivity';
+import { User } from '../interfaces/Interfaces';
+import { SESSION_EXPIRED_EVENT, SESSION_IDLE_EVENT, TOKEN_KEY } from '../constants/app.constant';
 
 /**
  * Whether there is a session to restore, forgetting one that went idle with the app closed.

@@ -1,15 +1,18 @@
+import { useTranslation } from 'react-i18next';
 import AdminResourcePage from '../admin/AdminResourcePage';
-import { ALBUM_COLUMNS, ALBUM_FIELDS } from '../admin/resources';
+import { albumColumns, albumFields } from '../admin/resources';
 
 function AdminAlbums() {
+    const { t } = useTranslation();
     return (
         <AdminResourcePage
-            title="Albums"
-            noun="album"
+            title={t('adminAlbumsPage.title')}
+            noun={t('adminAlbumsPage.noun')}
+            nounGender={t('adminAlbumsPage.nounGender')}
             endpoint="/api/albums/"
-            fields={ALBUM_FIELDS}
-            columns={ALBUM_COLUMNS}
-            deleteWarning="All of its photos will be deleted too."
+            fields={albumFields(t)}
+            columns={albumColumns(t)}
+            deleteWarning={t('adminAlbumsPage.deleteWarning')}
         />
     );
 }

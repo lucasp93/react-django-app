@@ -3,9 +3,9 @@ import type { UserEvent } from '@testing-library/user-event';
 import { deferred, lastRequest, mockApi, networkError, reply, replyText, requests } from '../../test/api';
 import { MEMBER } from '../../test/fixtures';
 import { renderApp } from '../../test/render';
-import type { AuthContextValue } from '../auth/AuthContext';
 import { setToken } from '../auth/api';
 import ResetConfirmPassword from './ResetConfirmPassword';
+import type { AuthContextValue } from '../interfaces/Interfaces';
 
 const URL = 'POST /api/auth/password-reset/confirm/';
 const PATH = '/reset-password/confirm';

@@ -1,6 +1,4 @@
-import type { Album, Order, OrderItem, Photo, User } from '../src/interfaces/Interfaces';
-import type { PlacedOrder } from '../src/cart/FinishOrderDialog';
-import type { CartItem } from '../src/cart/CartContext';
+import type { Album, CartItem, Order, OrderItem, Photo, PlacedOrder, User } from '../src/interfaces/Interfaces';
 
 export const MEMBER: User = {
     id: 2,

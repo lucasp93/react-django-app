@@ -1,4 +1,5 @@
 import { FormEvent, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Checkbox from '@mui/material/Checkbox';
@@ -12,26 +13,10 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { apiFetch, errorMessage } from '../auth/api';
 import PasswordField from '../components/PasswordField';
-import { FieldConfig, FieldValues, ResourceItem } from './types';
-
-interface ResourceFormProps {
-    title: string;
-    /** Collection URL, such as /api/albums/. */
-    endpoint: string;
-    fields: FieldConfig[];
-    /** The record being edited. Without it, saving creates a new record. */
-    item?: ResourceItem | null;
-    /** Starting values for a new record. */
-    initialValues?: FieldValues;
-    /** Fields shown but not editable, such as the album when adding to one. */
-    lockedFields?: string[];
-    /** The message shown below the Save button; the parent owns it so that other actions can use it too. */
-    error: string;
-    onError: (message: string) => void;
-    onSaved: () => void;
-    onCancel?: () => void;
-    onDelete?: () => void;
-}
+import ImageSourceField from './ImageSourceField';
+import { uploadImage } from './upload';
+import { FieldConfig, FieldValues, ResourceFormProps, ResourceItem } from '../interfaces/Interfaces';
+import { DEFAULT_FORM_GRID } from '../constants/app.constant';
 
 function startingValues(fields: FieldConfig[], item?: ResourceItem | null, initial?: FieldValues): FieldValues {
     const values: FieldValues = {};
@@ -54,19 +39,32 @@ function startingValues(fields: FieldConfig[], item?: ResourceItem | null, initi
  */
 function ResourceForm({
     title, endpoint, fields, item, initialValues, lockedFields = [], error, onError, onSaved, onCancel, onDelete,
+    gridClassName = DEFAULT_FORM_GRID, centeredActions = false,
 }: ResourceFormProps) {
+    const { t } = useTranslation();
     const [values, setValues] = useState(() => startingValues(fields, item, initialValues));
     const [saving, setSaving] = useState(false);
 
-    const setValue = (name: string, value: string | boolean) =>
+    const setValue = (name: string, value: string | boolean | File) =>
         setValues((current) => ({ ...current, [name]: value }));
 
     const handleSubmit = async (event: FormEvent) => {
         event.preventDefault();
         onError('');
         setSaving(true);
+        const payload = { ...values };
         try {
-            const payload = { ...values };
+            // Files from the device go to the storage first, and their path is saved instead.
+            for (const field of fields) {
+                const value = payload[field.name];
+                if (value instanceof File) payload[field.name] = await uploadImage(value);
+            }
+        } catch (err) {
+            onError(err instanceof Error ? err.message : t('common.serverError'));
+            setSaving(false);
+            return;
+        }
+        try {
             for (const field of fields) {
                 if (field.type === 'password' && item && !payload[field.name]) delete payload[field.name];
             }
@@ -81,7 +79,7 @@ function ResourceForm({
             }
             onSaved();
         } catch {
-            onError('Could not reach the server. Please try again.');
+            onError(t('common.serverError'));
         } finally {
             setSaving(false);
         }
@@ -95,6 +93,7 @@ function ResourceForm({
             return (
                 <FormControlLabel
                     label={field.label}
+                    className="whitespace-nowrap"
                     control={
                         <Checkbox
                             checked={Boolean(value)}
@@ -127,16 +126,30 @@ function ResourceForm({
             );
         }
 
+        if (field.type === 'image') {
+            const saved = item?.[field.name];
+            return (
+                <ImageSourceField
+                    label={field.label}
+                    value={value instanceof File ? value : String(value ?? '')}
+                    initialValue={typeof saved === 'string' ? saved : ''}
+                    required={field.required}
+                    disabled={disabled}
+                    onChange={(next) => setValue(field.name, next)}
+                />
+            );
+        }
+
         if (field.type === 'password') {
             return (
                 <PasswordField
-                    label={item ? `New ${field.label.toLowerCase()} (optional)` : field.label}
+                    label={item ? t('resourceForm.newOptional', { field: field.label.toLowerCase() }) : field.label}
                     size="small"
                     fullWidth
                     required={!item}
                     disabled={disabled}
                     autoComplete="new-password"
-                    value={value}
+                    value={String(value)}
                     onChange={(e) => setValue(field.name, e.target.value)}
                 />
             );
@@ -151,7 +164,7 @@ function ResourceForm({
                 required={field.required}
                 disabled={disabled}
                 autoComplete="off"
-                value={value}
+                value={String(value)}
                 onChange={(e) => setValue(field.name, e.target.value)}
             />
         );
@@ -161,17 +174,20 @@ function ResourceForm({
         // noValidate: every validation error comes from the API and shows in the Alert.
         <Paper component="form" noValidate onSubmit={handleSubmit} className="w-full rounded-lg p-4 shadow-md sm:p-6">
             <Typography variant="h6" component="h2" className="mb-4">{title}</Typography>
-            <div className="grid items-center gap-4 sm:grid-cols-2 md:grid-cols-3">
+            <div className={`grid items-center gap-4 ${gridClassName}`}>
                 {fields.map((field) => (
-                    <div key={field.name}>{renderField(field)}</div>
+                    // The image field is larger, so it takes a whole row.
+                    <div key={field.name} className={field.type === 'image' ? 'col-span-full' : undefined}>
+                        {renderField(field)}
+                    </div>
                 ))}
             </div>
-            <div className="mt-4 flex gap-2">
+            <div className={`mt-4 flex gap-2 ${centeredActions ? 'justify-center' : ''}`}>
                 <Button type="submit" variant="contained" disabled={saving}>
-                    {saving ? 'Saving...' : 'Save'}
+                    {saving ? t('common.saving') : t('common.save')}
                 </Button>
-                {onCancel && <Button onClick={onCancel} disabled={saving}>Cancel</Button>}
-                {onDelete && <Button color="error" onClick={onDelete} disabled={saving} className="ml-auto">Delete</Button>}
+                {onCancel && <Button onClick={onCancel} disabled={saving}>{t('common.cancel')}</Button>}
+                {onDelete && <Button color="error" onClick={onDelete} disabled={saving} className="ml-auto">{t('common.delete')}</Button>}
             </div>
             {error && <Alert severity="error" className="mt-4">{error}</Alert>}
         </Paper>

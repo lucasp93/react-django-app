@@ -32,7 +32,7 @@ it('creates the photo and goes back to the album', async () => {
     mockApi({ 'POST /api/photos/': reply(201, {}) });
     const { user, location } = renderPage();
     await user.type(await screen.findByRole('textbox', { name: 'Name' }), 'Lake');
-    await user.type(screen.getByRole('textbox', { name: 'Image URL' }), 'https://example.com/lake.jpg');
+    await user.type(screen.getByRole('textbox', { name: 'Image' }), 'https://example.com/lake.jpg');
     await user.click(screen.getByRole('checkbox', { name: 'Featured' }));
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
@@ -70,4 +70,16 @@ it('says when the albums cannot be loaded', async () => {
     mockApi({ 'GET /api/albums/': reply(500) });
     renderPage();
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not load the album list.');
+});
+
+it('shows one field per row, with the image last and the buttons centered', async () => {
+    renderPage();
+    const image = await screen.findByRole('textbox', { name: 'Image' });
+    const grid = image.closest('.grid')!;
+    expect(grid).toHaveClass('grid-cols-1');
+    expect(grid.className).not.toMatch(/(sm|md|lg):grid-cols/);
+    expect(screen.getByRole('button', { name: 'Save' }).parentElement).toHaveClass('justify-center');
+    const cells = [...grid.children];
+    expect(cells.at(-1)).toHaveClass('col-span-full');
+    expect(cells.at(-1)).toContainElement(image);
 });

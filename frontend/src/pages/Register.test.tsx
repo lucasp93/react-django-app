@@ -3,8 +3,8 @@ import type { UserEvent } from '@testing-library/user-event';
 import { deferred, lastRequest, mockApi, networkError, reply, replyText, requests } from '../../test/api';
 import { MEMBER } from '../../test/fixtures';
 import { renderApp } from '../../test/render';
-import type { AuthContextValue } from '../auth/AuthContext';
 import Register from './Register';
+import type { AuthContextValue } from '../interfaces/Interfaces';
 
 const URL = 'POST /api/auth/register/';
 

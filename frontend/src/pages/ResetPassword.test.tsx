@@ -3,9 +3,9 @@ import type { UserEvent } from '@testing-library/user-event';
 import { deferred, lastRequest, mockApi, networkError, reply, replyText, requests } from '../../test/api';
 import { ADMIN, MEMBER } from '../../test/fixtures';
 import { renderApp } from '../../test/render';
-import type { AuthContextValue } from '../auth/AuthContext';
 import { setToken } from '../auth/api';
 import ResetPassword from './ResetPassword';
+import type { AuthContextValue } from '../interfaces/Interfaces';
 
 const URL = 'POST /api/auth/password-reset/';
 const SENT = 'We sent you an email with a link to change your password. It works for 60 minutes.';

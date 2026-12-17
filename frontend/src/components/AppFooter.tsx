@@ -1,13 +1,12 @@
+import { useTranslation } from 'react-i18next';
 import { IconButton, Typography } from "@mui/material";
 import InstagramIcon from '@mui/icons-material/Instagram';
 import TwitterIcon from '@mui/icons-material/Twitter';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
-
-interface AppFooterProps {
-    name: string;
-}
+import { AppFooterProps } from '../interfaces/Interfaces';
 
 function AppFooter({ name }: AppFooterProps) {
+    const { t } = useTranslation();
     const currentYear = new Date().getFullYear();
 
     return (
@@ -18,7 +17,7 @@ function AppFooter({ name }: AppFooterProps) {
                 <IconButton color="inherit" href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><LinkedInIcon /></IconButton>
             </div>
             <Typography variant="body2" className="text-gray-600">
-                ©{currentYear} {name} | All Rights Reserved
+                {t('appFooter.rights', { year: currentYear, name })}
             </Typography>
         </footer>
     );

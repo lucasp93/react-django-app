@@ -3,9 +3,9 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { deferred, lastRequest, mockApi, networkError, reply, replyText, requests } from '../../test/api';
 import { MEMBER, makePhoto } from '../../test/fixtures';
 import { renderApp } from '../../test/render';
-import type { AuthContextValue } from '../auth/AuthContext';
 import { setToken } from '../auth/api';
 import PhotoGrid from './PhotoGrid';
+import type { AuthContextValue } from '../interfaces/Interfaces';
 
 const LIST = 'GET /api/photos/?album_id=1';
 const FAVORITE = '/api/photos/10/favorite/';

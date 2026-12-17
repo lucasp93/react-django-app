@@ -27,7 +27,7 @@ it('creates a photo in the chosen album', async () => {
     await screen.findByText('Summer');
     await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Lake');
     await user.type(screen.getByRole('textbox', { name: 'Author' }), 'Bea');
-    await user.type(screen.getByRole('textbox', { name: 'Image URL' }), 'https://example.com/lake.jpg');
+    await user.type(screen.getByRole('textbox', { name: 'Image' }), 'https://example.com/lake.jpg');
     await choose(user, /Album/, 'Winter');
     await user.click(screen.getByRole('checkbox', { name: 'Featured' }));
     await user.click(screen.getByRole('button', { name: 'Save' }));
@@ -58,4 +58,19 @@ it('says when the albums cannot be loaded', async () => {
     renderApp(<AdminPhotos />);
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not load the album list.');
     expect(await screen.findByText('Beach')).toBeVisible();
+});
+
+it('does not save a photo from the device until the storage is available', async () => {
+    const { user } = renderApp(<AdminPhotos />);
+    await screen.findByText('Summer');
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Lake');
+    await user.click(screen.getByRole('button', { name: 'Upload from device' }));
+    await user.upload(screen.getByLabelText('Image: file from the device'), new File(['pixels'], 'lake.jpg', { type: 'image/jpeg' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByText('Uploading photos from the device is not available yet. Add a URL for now.')).toBeVisible();
+    expect(requests('POST')).toHaveLength(0);
+    // The form keeps what was typed and chosen.
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Lake');
+    expect(screen.getByText('lake.jpg')).toBeVisible();
 });

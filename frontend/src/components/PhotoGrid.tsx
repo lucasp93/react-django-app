@@ -1,4 +1,5 @@
-import { ReactNode, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Alert from '@mui/material/Alert';
 import CircularProgress from '@mui/material/CircularProgress';
@@ -6,22 +7,13 @@ import Typography from '@mui/material/Typography';
 import { apiFetch, errorMessage } from '../auth/api';
 import { useAuth } from '../auth/AuthContext';
 import SizeDialog from '../cart/SizeDialog';
-import { Photo } from '../interfaces/Interfaces';
 import CardGrid from './CardGrid';
 import PhotoGalleryItem from './PhotoGalleryItem';
 import PhotoViewer from './PhotoViewer';
-
-interface PhotoGridProps {
-    /** API URL returning the photos to show. */
-    endpoint: string;
-    emptyMessage: string;
-    /** Drop a photo from the grid once it is no longer a favorite. */
-    favoritesOnly?: boolean;
-    /** Content above the photos. */
-    header?: ReactNode;
-}
+import { Photo, PhotoGridProps } from '../interfaces/Interfaces';
 
 function PhotoGridContent({ endpoint, emptyMessage, favoritesOnly = false, header }: PhotoGridProps) {
+    const { t, i18n } = useTranslation();
     const { user } = useAuth();
     const navigate = useNavigate();
     const { pathname } = useLocation();
@@ -38,15 +30,15 @@ function PhotoGridContent({ endpoint, emptyMessage, favoritesOnly = false, heade
                 const data = await response.json().catch(() => null);
                 if (stale) return;
                 if (response.ok) setPhotos(data);
-                else setError(errorMessage(data, 'Could not load the photos.'));
+                else setError(errorMessage(data, i18n.t('photoGrid.loadError')));
             })
             .catch(() => {
-                if (!stale) setError('Could not load the photos.');
+                if (!stale) setError(i18n.t('photoGrid.loadError'));
             });
         return () => {
             stale = true;
         };
-    }, [endpoint]);
+    }, [endpoint, i18n]);
 
     const toggleFavorite = async (photo: Photo) => {
         const goToLogin = () => navigate('/login', { state: { from: pathname } });
@@ -67,7 +59,7 @@ function PhotoGridContent({ endpoint, emptyMessage, favoritesOnly = false, heade
                 return;
             }
             if (!response.ok) {
-                setError(errorMessage(await response.json().catch(() => null), 'Could not update your favorites.'));
+                setError(errorMessage(await response.json().catch(() => null), t('photoGrid.favoritesError')));
                 return;
             }
             setPhotos((current) => {
@@ -75,7 +67,7 @@ function PhotoGridContent({ endpoint, emptyMessage, favoritesOnly = false, heade
                 return favoritesOnly ? updated.filter((p) => p.is_favorite) : updated;
             });
         } catch {
-            setError('Could not reach the server. Please try again.');
+            setError(t('common.serverError'));
         } finally {
             setPendingIds((ids) => ids.filter((id) => id !== photo.id));
         }
@@ -93,6 +85,7 @@ function PhotoGridContent({ endpoint, emptyMessage, favoritesOnly = false, heade
                         key={photo.id}
                         imageUrl={photo.url}
                         name={photo.name}
+                        author={photo.author}
                         onMaximize={() => setViewing(photo)}
                         onAddToCart={() => setChoosingSize(photo)}
                         favorite={{

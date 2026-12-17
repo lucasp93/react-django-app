@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { IconButton } from '@mui/material';
 // import InstagramIcon from '@mui/icons-material/Instagram';
 // import TwitterIcon from '@mui/icons-material/Twitter';
@@ -6,40 +7,23 @@ import { IconButton } from '@mui/material';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import ShoppingBagIcon from '@mui/icons-material/ShoppingBagOutlined';
+import { PhotoGalleryItemProps } from '../interfaces/Interfaces';
+import { PHOTO_COVER_CLASS } from '../constants/app.constant';
 
-// Covers the whole photo, below the buttons in the corner.
-const COVER_CLASS = 'absolute inset-0 size-full rounded-lg -outline-offset-4 outline-white focus-visible:outline-3';
-
-interface GalleryItemProps {
-    imageUrl: string;
-    name: string;
-    /** Tall photo instead of a wide one. */
-    portrait?: boolean;
-    /** Makes the photo a link to its album. */
-    albumPath?: string;
-    /** Called when the photo is clicked, to show it larger. */
-    onMaximize?: () => void;
-    /** Shows a heart button instead of the social media icons. */
-    favorite?: {
-        active: boolean;
-        disabled: boolean;
-        onToggle: () => void;
-    };
-    /** Shows a bag button to order the photo. */
-    onAddToCart?: () => void;
-}
-
-function PhotoGalleryItem({ imageUrl, name, portrait = false, albumPath, onMaximize, favorite, onAddToCart }: GalleryItemProps) {
+function PhotoGalleryItem({
+    imageUrl, name, portrait = false, albumPath, onMaximize, favorite, onAddToCart, author,
+}: PhotoGalleryItemProps) {
+    const { t } = useTranslation();
     return (
-        <div className={`group relative w-full overflow-hidden rounded-lg bg-gray-300 shadow-md ${portrait ? 'aspect-3/4' : 'aspect-4/3'}`}>
+        <div className={`group relative w-full overflow-hidden rounded-lg bg-gray-300 shadow-md transition-shadow hover:shadow-xl ${portrait ? 'aspect-3/4' : 'aspect-4/3'}`}>
             <img
                 src={imageUrl}
                 alt={name}
                 className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-105"
             />
 
-            {/* Shown on hover, and always on touch screens, which have no hover */}
-            <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-1 bg-linear-to-t from-black/80 to-transparent p-4 pt-10 text-white opacity-0 transition-opacity group-hover:opacity-100 group-has-focus-visible:opacity-100 pointer-coarse:opacity-100">
+            {/* Always visible, centered at the bottom, on a shade that keeps the white text readable on any photo. */}
+            <div className="absolute inset-x-0 bottom-0 flex flex-col items-center bg-linear-to-t from-black/80 via-black/40 to-transparent px-4 pt-12 pb-3 text-center text-white">
                 {/* {!favorite && (
                     <div className="flex gap-2">
                         <IconButton size="small" className="text-white"><InstagramIcon fontSize="small" /></IconButton>
@@ -47,22 +31,23 @@ function PhotoGalleryItem({ imageUrl, name, portrait = false, albumPath, onMaxim
                         <IconButton size="small" className="text-white"><LinkedInIcon fontSize="small" /></IconButton>
                     </div>
                 )} */}
-                <span className="max-w-full truncate text-xs">{name}</span>
+                <span className="max-w-full truncate text-sm font-medium">{name}</span>
+                {author && <span className="max-w-full truncate text-xs text-white/80">{author}</span>}
             </div>
 
             {/* Not draggable, so that the mouse drags the carousel and not the link */}
-            {albumPath && <Link to={albumPath} draggable={false} aria-label={`View the album of ${name}`} className={COVER_CLASS} />}
-            {onMaximize && <button type="button" onClick={onMaximize} aria-label={`Maximize ${name}`} className={`${COVER_CLASS} cursor-zoom-in`} />}
+            {albumPath && <Link to={albumPath} draggable={false} aria-label={t('photoGalleryItem.viewAlbum', { name })} className={PHOTO_COVER_CLASS} />}
+            {onMaximize && <button type="button" onClick={onMaximize} aria-label={t('photoGalleryItem.maximize', { name })} className={`${PHOTO_COVER_CLASS} cursor-zoom-in`} />}
 
             <div className="absolute top-2 right-2 flex gap-2">
                 {onAddToCart && (
-                    <IconButton aria-label={`Add ${name} to cart`} onClick={onAddToCart} className="bg-black/45 text-white hover:bg-black/65">
+                    <IconButton aria-label={t('photoGalleryItem.addToCart', { name })} onClick={onAddToCart} className="bg-black/45 text-white hover:bg-black/65">
                         <ShoppingBagIcon />
                     </IconButton>
                 )}
                 {favorite && (
                     <IconButton
-                        aria-label={`Favorite ${name}`}
+                        aria-label={t('photoGalleryItem.favorite', { name })}
                         aria-pressed={favorite.active}
                         disabled={favorite.disabled}
                         onClick={favorite.onToggle}

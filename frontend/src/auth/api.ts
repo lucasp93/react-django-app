@@ -1,7 +1,5 @@
-export const TOKEN_KEY = 'auth_token';
-
-/** Fired when the backend rejects the stored token, so the app can log out. */
-export const SESSION_EXPIRED_EVENT = 'auth:session-expired';
+import i18n from '../i18n';
+import { SESSION_EXPIRED_EVENT, TOKEN_KEY } from '../constants/app.constant';
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const setToken = (token: string) => localStorage.setItem(TOKEN_KEY, token);
@@ -24,7 +22,7 @@ export async function apiFetch(input: string, init: RequestInit = {}): Promise<R
 }
 
 /** Flattens a DRF error body into one displayable message, naming each field. */
-export function errorMessage(data: unknown, fallback = 'Something went wrong. Please try again.'): string {
+export function errorMessage(data: unknown, fallback = i18n.t('common.genericError')): string {
     if (!data || typeof data !== 'object') return fallback;
     const messages = Object.entries(data).flatMap(([field, value]) => {
         const texts = [value].flat().filter((text) => typeof text === 'string');

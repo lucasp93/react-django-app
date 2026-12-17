@@ -2,8 +2,9 @@ import type { ReactElement } from 'react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { AuthContext, type AuthContextValue } from '../src/auth/AuthContext';
-import { CartContext, type CartContextValue } from '../src/cart/CartContext';
+import { AuthContext } from '../src/auth/AuthContext';
+import { CartContext } from '../src/cart/CartContext';
+import type { AuthContextValue, CartContextValue } from '../src/interfaces/Interfaces';
 
 interface Options {
     /** Where the app starts, with its navigation state. */

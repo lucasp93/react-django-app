@@ -2,9 +2,9 @@ import { act, screen, waitFor } from '@testing-library/react';
 import { mockApi, reply } from '../../test/api';
 import { MEMBER, makeCartItem, makePlacedOrder } from '../../test/fixtures';
 import { renderApp } from '../../test/render';
-import { SESSION_IDLE_EVENT } from '../auth/inactivity';
-import type { CartContextValue } from '../cart/CartContext';
 import Checkout from './Checkout';
+import type { CartContextValue } from '../interfaces/Interfaces';
+import { SESSION_IDLE_EVENT } from '../constants/app.constant';
 
 const FULL = { items: [makeCartItem({ quantity: 3 })], count: 3, total: 9 };
 const finish = () => screen.getByRole('button', { name: 'Finish order' });

@@ -1,8 +1,19 @@
+import { useTranslation } from 'react-i18next';
 import AdminResourcePage from '../admin/AdminResourcePage';
-import { USER_COLUMNS, USER_FIELDS } from '../admin/resources';
+import { userColumns, userFields } from '../admin/resources';
 
 function AdminUsers() {
-    return <AdminResourcePage title="Users" noun="user" endpoint="/api/users/" fields={USER_FIELDS} columns={USER_COLUMNS} />;
+    const { t } = useTranslation();
+    return (
+        <AdminResourcePage
+            title={t('adminUsersPage.title')}
+            noun={t('adminUsersPage.noun')}
+            nounGender={t('adminUsersPage.nounGender')}
+            endpoint="/api/users/"
+            fields={userFields(t)}
+            columns={userColumns(t)}
+        />
+    );
 }
 
 export default AdminUsers;

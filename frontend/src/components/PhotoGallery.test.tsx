@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react';
 import { deferred, mockApi, networkError, reply, replyText } from '../../test/api';
 import { makePhoto } from '../../test/fixtures';
 import { renderApp } from '../../test/render';
+import { SWIPER_ARROWS_CLASS } from '../constants/app.constant';
 import PhotoGallery from './PhotoGallery';
 
 const URL = 'GET /api/photos/?featured=True';
@@ -42,4 +43,19 @@ it.each([
     renderApp(<PhotoGallery />);
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not load the photos.');
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+});
+
+it('shows the name and author of each photo without hover', async () => {
+    mockApi({ [URL]: [makePhoto({ author: 'Bea' })] });
+    renderApp(<PhotoGallery />);
+    const name = await screen.findByText('Beach');
+    expect(name.parentElement).toHaveTextContent('BeachBea');
+    expect(name.parentElement!.className).not.toMatch(/opacity-0/);
+});
+
+it('uses the shared arrows of the carousels', async () => {
+    mockApi({ [URL]: [makePhoto()] });
+    const { container } = renderApp(<PhotoGallery />);
+    await screen.findByText('Beach');
+    for (const name of SWIPER_ARROWS_CLASS.split(' ')) expect(container.querySelector('.swiper')).toHaveClass(name);
 });

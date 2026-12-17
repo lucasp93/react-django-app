@@ -1,9 +1,8 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { ADMIN, EDITOR, MEMBER } from '../../test/fixtures';
 import { renderApp } from '../../test/render';
-import type { AuthContextValue } from '../auth/AuthContext';
-import type { User } from '../interfaces/Interfaces';
 import NavBar from './NavBar';
+import type { AuthContextValue, User } from '../interfaces/Interfaces';
 
 const renderNav = (auth: Partial<AuthContextValue> = {}) => renderApp(<NavBar />, { route: '/start', auth });
 
@@ -22,6 +21,22 @@ it('links home', async () => {
 it('has the cart', () => {
     renderApp(<NavBar />, { cart: { count: 3 } });
     expect(screen.getByRole('button', { name: 'Open cart, 3 photos' })).toBeVisible();
+});
+
+it('has the language menu between the cart and the user menu', () => {
+    renderNav();
+    const names = screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'));
+    expect(names.slice(-3)).toEqual(['Open cart, 0 photos', 'Language: English', 'Open settings']);
+});
+
+it('translates its links to the chosen language', async () => {
+    const { user } = renderNav();
+    await user.click(screen.getByRole('button', { name: 'Language: English' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Español (ES)' }));
+    for (const name of ['Portafolio', 'Información', 'Sobre mí', 'Contacto']) {
+        expect(screen.getByRole('button', { name })).toBeVisible();
+    }
+    expect(screen.getByRole('button', { name: 'Abrir ajustes' })).toBeVisible();
 });
 
 describe('desktop menu', () => {

@@ -1,4 +1,5 @@
 import { FormEvent, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
@@ -8,15 +9,15 @@ import Typography from '@mui/material/Typography';
 import { useAuth } from '../auth/AuthContext';
 import { errorMessage } from '../auth/api';
 import PasswordField from '../components/PasswordField';
-
-type FieldErrors = { form?: string; password?: string; confirmPassword?: string };
+import { ResetPasswordFieldErrors } from '../interfaces/Interfaces';
 
 /** Where the emailed link leads, to choose the new password. */
 function ResetConfirmPassword() {
+    const { t } = useTranslation();
     const { logout } = useAuth();
     const navigate = useNavigate();
     const { hash } = useLocation();
-    const [errors, setErrors] = useState<FieldErrors>({});
+    const [errors, setErrors] = useState<ResetPasswordFieldErrors>({});
     const [saving, setSaving] = useState(false);
 
     // After the #, so that it reaches neither the logs of the servers nor other sites.
@@ -29,7 +30,7 @@ function ResetConfirmPassword() {
         const form = new FormData(event.currentTarget);
         const password = form.get('password');
         if (password !== form.get('confirmPassword')) {
-            setErrors({ confirmPassword: 'Passwords do not match.' });
+            setErrors({ confirmPassword: t('common.passwordsDoNotMatch') });
             return;
         }
 
@@ -51,10 +52,10 @@ function ResetConfirmPassword() {
             setErrors(
                 data?.password
                     ? { password: [data.password].flat().join(' ') }
-                    : { form: errorMessage(data, 'Could not change the password. Please try again.') },
+                    : { form: errorMessage(data, t('resetConfirmPasswordPage.error')) },
             );
         } catch {
-            setErrors({ form: 'Could not reach the server. Please try again.' });
+            setErrors({ form: t('common.serverError') });
         } finally {
             setSaving(false);
         }
@@ -62,15 +63,15 @@ function ResetConfirmPassword() {
 
     const askForAnother = (
         <Typography variant="body2" className="text-center">
-            <Link component={RouterLink} to="/reset-password">Ask for a new link</Link>
+            <Link component={RouterLink} to="/reset-password">{t('resetConfirmPasswordPage.askNewLink')}</Link>
         </Typography>
     );
 
     if (!uid || !token) {
         return (
             <Paper className="flex w-full max-w-md flex-col gap-4 rounded-lg p-6 shadow-md sm:p-8">
-                <Typography variant="h5" component="h1">Choose a new password</Typography>
-                <Alert severity="error">This link is not complete. Open it from the email, or ask for a new one.</Alert>
+                <Typography variant="h5" component="h1">{t('resetConfirmPasswordPage.title')}</Typography>
+                <Alert severity="error">{t('resetConfirmPasswordPage.incompleteLink')}</Alert>
                 {askForAnother}
             </Paper>
         );
@@ -79,10 +80,10 @@ function ResetConfirmPassword() {
     return (
         <Paper component="form" onSubmit={handleSubmit} className="w-full max-w-md rounded-lg p-6 shadow-md sm:p-8">
             <div className="flex flex-col gap-4">
-                <Typography variant="h5" component="h1">Choose a new password</Typography>
+                <Typography variant="h5" component="h1">{t('resetConfirmPasswordPage.title')}</Typography>
                 {errors.form && <Alert severity="error">{errors.form}</Alert>}
                 <PasswordField
-                    label="New password"
+                    label={t('resetConfirmPasswordPage.newPassword')}
                     name="password"
                     autoComplete="new-password"
                     error={Boolean(errors.password)}
@@ -92,7 +93,7 @@ function ResetConfirmPassword() {
                     fullWidth
                 />
                 <PasswordField
-                    label="Confirm new password"
+                    label={t('resetConfirmPasswordPage.confirmNewPassword')}
                     name="confirmPassword"
                     autoComplete="new-password"
                     error={Boolean(errors.confirmPassword)}
@@ -101,7 +102,7 @@ function ResetConfirmPassword() {
                     fullWidth
                 />
                 <Button type="submit" variant="contained" disabled={saving} fullWidth>
-                    {saving ? 'Saving...' : 'Change password'}
+                    {saving ? t('common.saving') : t('resetConfirmPasswordPage.submit')}
                 </Button>
                 {errors.form && askForAnother}
             </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import 'swiper/css';
 import 'swiper/css/navigation';
@@ -8,11 +9,11 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
 import PhotoGalleryItem from '../components/PhotoGalleryItem';
 import { Photo } from '../interfaces/Interfaces';
-
-const MAX_PHOTOS = 10;
+import { MAX_FEATURED_PHOTOS, SWIPER_ARROWS_CLASS } from '../constants/app.constant';
 
 /** Carousel with the latest featured photos, each linking to its album. */
 function PhotoGallery() {
+    const { t, i18n } = useTranslation();
     const [photos, setPhotos] = useState<Photo[] | null>(null);
     const [error, setError] = useState('');
 
@@ -25,19 +26,19 @@ function PhotoGallery() {
             })
             .then((data: Photo[]) => {
                 // The API returns the oldest first.
-                if (!stale) setPhotos(data.slice(-MAX_PHOTOS).reverse());
+                if (!stale) setPhotos(data.slice(-MAX_FEATURED_PHOTOS).reverse());
             })
             .catch(() => {
-                if (!stale) setError('Could not load the photos.');
+                if (!stale) setError(i18n.t('photoGallery.loadError'));
             });
         return () => {
             stale = true;
         };
-    }, []);
+    }, [i18n]);
 
     if (error) return <Alert severity="error" className="my-auto">{error}</Alert>;
     if (!photos) return <CircularProgress className="my-auto" />;
-    if (photos.length === 0) return <Typography variant="h5" component="p" className="my-auto text-center">No featured photos yet</Typography>;
+    if (photos.length === 0) return <Typography variant="h5" component="p" className="my-auto text-center">{t('photoGallery.empty')}</Typography>;
 
     return (
         <div className="my-auto w-full">
@@ -58,12 +59,12 @@ function PhotoGallery() {
                     1200: { slidesPerView: 4, spaceBetween: 24 },
                     1920: { slidesPerView: 5, spaceBetween: 24 },
                 }}
-                className="rounded-lg [--swiper-navigation-color:white] [&_.swiper-navigation-icon]:drop-shadow-[0_0_3px_black]"
+                className={`rounded-lg ${SWIPER_ARROWS_CLASS}`}
             >
                 { photos.map((photo) => (
                     <SwiperSlide key={photo.id}>
                         {/* Reuse existing GalleryItem component */}
-                        <PhotoGalleryItem imageUrl={photo.url} name={photo.name} albumPath={`/albums/${photo.album}`} portrait />
+                        <PhotoGalleryItem imageUrl={photo.url} name={photo.name} author={photo.author} albumPath={`/albums/${photo.album}`} portrait />
                     </SwiperSlide>
                 ))}
             </Swiper>

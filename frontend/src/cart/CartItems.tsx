@@ -1,17 +1,20 @@
+import { useTranslation } from 'react-i18next';
 import Alert from '@mui/material/Alert';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined';
 import RemoveIcon from '@mui/icons-material/Remove';
-import { MAX_QUANTITY, formatPrice, formatSize, useCart } from './CartContext';
+import { formatPrice, formatSize, useCart } from './CartContext';
+import { MAX_QUANTITY } from '../constants/app.constant';
 
 /** The photos in the cart. Shared by the drawer and the checkout page. */
 export function CartItems() {
+    const { t } = useTranslation();
     const { items, prices, pricesError, setQuantity } = useCart();
 
     if (items.length === 0) {
-        return <Typography className="py-8 text-center text-gray-600">Your cart is empty</Typography>;
+        return <Typography className="py-8 text-center text-gray-600">{t('cartItems.empty')}</Typography>;
     }
 
     return (
@@ -32,7 +35,7 @@ export function CartItems() {
                                             {formatSize(item.size)}{price !== undefined && ` · ${formatPrice(price)}`}
                                         </p>
                                     </div>
-                                    <IconButton size="small" aria-label={`Remove ${label}`} onClick={() => setQuantity(item, 0)}>
+                                    <IconButton size="small" aria-label={t('cartItems.remove', { item: label })} onClick={() => setQuantity(item, 0)}>
                                         <DeleteOutlineIcon fontSize="small" />
                                     </IconButton>
                                 </div>
@@ -40,7 +43,7 @@ export function CartItems() {
                                     <div className="flex items-center gap-1">
                                         <IconButton
                                             size="small"
-                                            aria-label={`Decrease ${label}`}
+                                            aria-label={t('cartItems.decrease', { item: label })}
                                             disabled={item.quantity <= 1}
                                             onClick={() => setQuantity(item, item.quantity - 1)}
                                         >
@@ -49,7 +52,7 @@ export function CartItems() {
                                         <span className="min-w-6 text-center tabular-nums">{item.quantity}</span>
                                         <IconButton
                                             size="small"
-                                            aria-label={`Increase ${label}`}
+                                            aria-label={t('cartItems.increase', { item: label })}
                                             disabled={item.quantity >= MAX_QUANTITY}
                                             onClick={() => setQuantity(item, item.quantity + 1)}
                                         >
@@ -70,10 +73,11 @@ export function CartItems() {
 }
 
 export function CartTotal() {
+    const { t } = useTranslation();
     const { prices, total } = useCart();
     return (
         <div className="flex justify-between text-lg font-medium">
-            <span>Total</span>
+            <span>{t('common.total')}</span>
             <span className="tabular-nums">{prices ? formatPrice(total) : '–'}</span>
         </div>
     );

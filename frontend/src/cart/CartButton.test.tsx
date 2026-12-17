@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { makeCartItem } from '../../test/fixtures';
 import { renderApp } from '../../test/render';
 import CartButton from './CartButton';
-import type { CartContextValue } from './CartContext';
+import type { CartContextValue } from '../interfaces/Interfaces';
 
 async function openCart(cart: Partial<CartContextValue> = {}) {
     const view = renderApp(<CartButton />, { cart });
