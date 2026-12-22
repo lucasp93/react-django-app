@@ -4,7 +4,7 @@ import WavingHandIcon from '@mui/icons-material/WavingHand';
 import type { GridLocaleText } from '@mui/x-data-grid';
 import { esES } from '@mui/x-data-grid/locales';
 import settings from '../../project.inlang/settings.json';
-import type { Language, MenuOption, NavPage, OrderStatus } from '../interfaces/Interfaces';
+import type { AnnouncementType, Language, MenuOption, NavPage, OrderStatus } from '../interfaces/Interfaces';
 
 // Constants shared by the app. Texts for users are not here: they are in src/locale.
 
@@ -73,6 +73,8 @@ export const ADMIN_MENU_OPTIONS: MenuOption[] = [
     { label: 'navBar.albums', path: '/admin/albums' },
     { label: 'navBar.photos', path: '/admin/photos' },
     { label: 'navBar.orders', path: '/admin/orders' },
+    { label: 'navBar.discounts', path: '/admin/discounts' },
+    { label: 'navBar.announcements', path: '/admin/announcements' },
     { label: 'navBar.statistics', path: '/admin/statistics' },
 ];
 
@@ -160,6 +162,21 @@ export const STATS_CHART_HEIGHT = 300;
 
 export const COMPACT_NUMBER_FORMAT = new Intl.NumberFormat('en', { notation: 'compact' });
 
+// ── Discount codes ────────────────────────────────────────────────────────────────────────────
+
+/** Also MAX_NEW_CODES in backend/apps/discounts/serializers.py, which rejects more. */
+export const MAX_NEW_CODES = 50;
+
+/** Also MAX_EMAIL_MESSAGE_LENGTH in backend/apps/discounts/serializers.py. */
+export const MAX_EMAIL_MESSAGE_LENGTH = 2000;
+
+export const NO_DISCOUNT_FILTERS = { code: '', status: '', username: '', percentage: '', order: '' };
+
+export const DISCOUNT_STATUSES: { value: 'unused' | 'used'; color: string }[] = [
+    { value: 'unused', color: '#00b894' },
+    { value: 'used', color: '#9aa0a6' },
+];
+
 // ── Pages ─────────────────────────────────────────────────────────────────────────────────────
 
 export const REGISTER_API_FIELDS = ['username', 'email', 'password'];
@@ -184,3 +201,38 @@ export const TESTIMONIALS_RATING = '4.8/5';
 export const CONTACT_PHONE = '+1 555 012 3456';
 export const CONTACT_EMAIL = 'hello@example.com';
 export const CONTACT_ADDRESS = '123 Sample Street, Springfield';
+
+
+// ── Chatbot ───────────────────────────────────────────────────────────────────────────────────
+
+/** Also MAX_MESSAGES and MAX_MESSAGE_LENGTH in backend/apps/chat/serializers.py, which reject more. */
+export const CHAT_MAX_MESSAGES = 20;
+export const CHAT_MAX_MESSAGE_LENGTH = 1000;
+
+/** Hours (0-23) at which the greeting changes from day to afternoon, and to night. */
+export const CHAT_AFTERNOON_HOUR = 12;
+export const CHAT_NIGHT_HOUR = 19;
+
+// ── Announcements ─────────────────────────────────────────────────────────────────────────────
+
+/** How long each announcement is shown. Admins write them in /admin/announcements. */
+export const ANNOUNCEMENT_INTERVAL_MS = 5_000;
+
+/** How long an announcement takes to leave and to come in. */
+export const ANNOUNCEMENT_TRANSITION_MS = 400;
+
+export const ANNOUNCEMENT_URL = '/api/announcements/';
+
+/** Also Announcement.Type in backend/apps/discounts/models.py. */
+export const ANNOUNCEMENT_TYPES: AnnouncementType[] = ['discounts', 'info', 'partnership'];
+
+/** Also the length of Announcement.text in backend/apps/discounts/models.py. */
+export const MAX_ANNOUNCEMENT_LENGTH = 200;
+
+export const NO_ANNOUNCEMENT_FILTERS = { type: '', status: '' };
+
+/** The languages of the preview in the announcement form. */
+export const PREVIEW_LANGUAGES = [{ code: 'en', label: 'ENG' }, { code: 'es', label: 'ESP' }];
+
+/** In sessionStorage: once closed, the bar stays away until the browser is closed. */
+export const ANNOUNCEMENT_DISMISSED_KEY = 'announcements_dismissed';

@@ -205,8 +205,12 @@ class TestSizes:
             {"size": "4x6", "price": "3.00"},
             {"size": "5x7", "price": "5.00"},
             {"size": "8x10", "price": "12.00"},
+            {"size": "8x12", "price": "15.00"},
             {"size": "11x14", "price": "25.00"},
+            {"size": "12x18", "price": "30.00"},
             {"size": "16x20", "price": "45.00"},
+            {"size": "20x30", "price": "75.00"},
+            {"size": "24x36", "price": "95.00"},
         ]
 
 

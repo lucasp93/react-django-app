@@ -55,6 +55,12 @@ To send real emails, fill in the SMTP values in `.env`. Never put real values in
 | `DEFAULT_FROM_EMAIL` | Sender address. Most providers require it to be verified. |
 | `FRONTEND_URL` | Address of the website, for the link that changes a password. `http://localhost:5173` by default. Change it if Vite uses another port, and in production use the public HTTPS address. |
 | `CONTACT_EMAIL` | Inbox that receives the contact form. Without it, the form answers that it is not available. |
+| `CONTACT_PHONE`, `CONTACT_ADDRESS` | Public contact details that the chatbot gives to visitors, together with `CONTACT_EMAIL`. Keep them equal to the ones in `frontend/src/constants/app.constant.ts`. |
+| `GEMINI_API_KEY` | API key of the chatbot. Without it, `POST /api/chat/` answers 503. |
+| `CHATBOT_MODELS` | Comma separated list of models, tried in order: if one fails for good (discontinued, overloaded), the next answers. Default `gemini-2.5-flash,gemini-2.0-flash`; check that they are still offered. |
+| `CHATBOT_RETRY_ATTEMPTS`, `CHATBOT_RETRY_INITIAL_DELAY`, `CHATBOT_RETRY_MAX_DELAY`, `CHATBOT_RETRY_EXP_BASE`, `CHATBOT_RETRY_JITTER` | Retries of each model, as the SDK's `HttpRetryOptions` (3 tries, 1 s growing by 2, up to 8 s). |
+| `CHATBOT_RETRYABLE_STATUS_CODES` | HTTP statuses that are retried, and that move on to the next model when they persist. Default `404,429,500,502,503,504`. |
+| `CHATBOT_TIMEOUT_MS`, `CHATBOT_TEMPERATURE`, `CHATBOT_MAX_OUTPUT_TOKENS`, `CHATBOT_MAX_PHOTOS` | Request timeout, creativity, reply length, and how many photos the chatbot knows by name. |
 | `CELERY_BROKER_URL`, `CELERY_RESULT_BACKEND` | Redis addresses for Celery. There are no background tasks yet, so Redis is not needed. |
 
 Restart the server after changing `.env`, as `--reload` doesn't notice it. Only the variables above are read. Others, such as `POSTGRES_*`, `SECRET_KEY` and `DEBUG`, have no effect: those values are set in `core/settings.py`. `core/.env` isn't read either.
@@ -67,6 +73,8 @@ apps/users/      Accounts, roles, sessions, login lockout and password changes
 apps/albums/     Albums, grouped by event
 apps/photos/     Photos and favorites
 apps/contact/    Contact form email
+apps/chat/       Chatbot: `POST /api/chat/`, with Gemini through google-genai
+apps/discounts/  Discount codes (random codes, uses, emails, expiration) and announcements
 apps/orders/     Print orders, prices, confirmation email and statistics
 conftest.py      Fixtures shared by the tests
 ```
@@ -212,3 +220,29 @@ uv run python manage.py migrate
 ```
 
 Commit the new migration files.
+
+
+## Chatbot
+
+`POST /api/chat/` takes `{"messages": [{"role": "user" | "assistant", "content": "..."}]}` (up to 20 messages of 1000 characters, the last one from the user) and returns `{"reply": "<Markdown>"}`. Nothing is stored: the website sends the whole conversation each time. It is public and limited to 60 requests an hour per address (`chat` in `DEFAULT_THROTTLE_RATES`).
+
+The model is told only public data (`apps/chat/knowledge.py`): prices, contact details, pages, and the names of albums and photos with their links. It gets no accounts, orders, roles or settings, and its instructions forbid talking about how the site works. Failures answer a generic message; the cause is only in the log.
+
+
+## Discount codes
+
+Admins manage them at `/api/discount-codes/` (list with filters `code`, `status`, `username`, `percentage` and `order`; create, edit and delete). Creating takes a `percentage`, `max_uses` (1 for one person, more for a community code) and an optional `quantity`; the names are random (`XXXX-XXXX`) and cannot be chosen.
+
+`POST /api/discount-codes/validate/` is public and only checks a code, so the checkout can show the discount: it uses nothing up. The code is used up when the order is placed (`discount_code` in `POST /api/orders/`): one use is taken in the same transaction as the order, and at zero uses the code is `used`. An order keeps the code, percentage and amount it got, so editing or deleting a code never changes past orders. The username and order of a code are those of its latest use; a use without an account is shown as a guest.
+
+Codes can also be emailed to users from the admin page: `GET /api/discount-codes/recipients/` lists the enabled accounts that are not admins, and `POST /api/discount-codes/send/` takes `users` (their ids), `message`, `percentage` and `expires_on`, and emails each one a single-use code of their own. A code whose email fails is deleted. The emails are sent during the request, so many recipients make it slow.
+
+Creating a code also takes an optional `expires_on`. A code with an `expires_on` date works until the end of that day (UTC); afterwards its status is `used` and orders cannot take it. Codes without a date never expire.
+
+After pulling this change, run `uv run python manage.py migrate`.
+
+## Announcements
+
+The bar of the home page rotates through the announcements in the `announcements` table (app `discounts`). `GET /api/announcements/` is public; admins create, change and delete them at the same address. Each has a `type` (`discounts`, `info` or `partnership`), a `text` in English and an optional `translation` in Spanish, both up to 200 characters of Markdown (bold, italics, links). Visitors browsing in Spanish see the translation, or the English text if there is none. Each can be `enabled` or disabled (`PATCH`): visitors only get the enabled ones, and `?enabled=true` gives the same list to an admin, which is what the bar asks for. An announcement stays until an admin disables or removes it, even if a code it mentions expires.
+
+The migration creates the three announcements that the site used to keep in the frontend translation files.

@@ -117,7 +117,7 @@ describe('user menu', () => {
         ['a visitor', null, ['Login']],
         ['a user', MEMBER, ['My orders', 'Favorites', 'Logout']],
         ['an editor', EDITOR, ['My orders', 'Favorites', 'Logout']],
-        ['an admin', ADMIN, ['Users', 'Albums', 'Photos', 'Orders', 'Statistics', 'Logout']],
+        ['an admin', ADMIN, ['Users', 'Albums', 'Photos', 'Orders', 'Discounts', 'Announcements', 'Statistics', 'Logout']],
     ])('shows %s their options', async (_, account, options) => {
         const { menu } = await openUserMenu({ user: account });
         expect(menu.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(options);
@@ -131,6 +131,8 @@ describe('user menu', () => {
         ['Albums', ADMIN, '/admin/albums'],
         ['Photos', ADMIN, '/admin/photos'],
         ['Orders', ADMIN, '/admin/orders'],
+        ['Discounts', ADMIN, '/admin/discounts'],
+        ['Announcements', ADMIN, '/admin/announcements'],
         ['Statistics', ADMIN, '/admin/statistics'],
     ])('%s navigates (%#)', async (option, account, path) => {
         const { user, menu, location } = await openUserMenu({ user: account });

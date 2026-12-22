@@ -25,6 +25,11 @@ export interface Album {
     author: string;
 }
 
+export interface ChatMessage {
+    role: 'user' | 'assistant';
+    content: string;
+}
+
 export interface User {
     id?: number | string;
     username: string;
@@ -35,12 +40,16 @@ export interface User {
     phone?: string;
 }
 
+export type Orientation = 'portrait' | 'landscape';
+
 export interface OrderItem {
     id: number;
     photo: number | null;
     photo_name: string;
     photo_url: string;
     size: string;
+    /** Empty or missing in orders placed before it was asked. */
+    orientation?: Orientation | '';
     unit_price: string;
     quantity: number;
     subtotal: string;
@@ -57,9 +66,69 @@ export interface Order {
     email: string;
     phone: string;
     status: OrderStatus;
+    /** The price of the photos, before the discount. */
+    subtotal: string;
+    /** The code used, or empty. */
+    discount_code: string;
+    discount_percent: number;
+    discount_amount: string;
+    /** What is paid, with the discount taken off. */
     total: string;
     created_at: string;
     items: OrderItem[];
+}
+
+export type DiscountStatus = 'unused' | 'used';
+
+export interface DiscountCode {
+    id: number;
+    code: string;
+    status: DiscountStatus;
+    /** Of the latest use. Empty for a guest, or when it was never used. */
+    username: string | null;
+    /** Of the account, or the one written in a guest's order. */
+    email: string | null;
+    percentage: number;
+    /** Such as ORD-12: the latest use. */
+    order: string | null;
+    order_id: number | null;
+    max_uses: number;
+    uses_left: number;
+    /** The last day it works, such as 2026-12-31. Null if it never expires. */
+    expires_on: string | null;
+    created_at: string;
+}
+
+/** A user that codes can be emailed to. */
+export interface Recipient {
+    id: number;
+    username: string;
+    email: string;
+}
+
+export interface SendCodesResult {
+    sent: number;
+    /** Usernames whose email could not be sent. */
+    failed: string[];
+}
+
+/** A code checked in the checkout. */
+export interface AppliedDiscount {
+    code: string;
+    percentage: number;
+}
+
+export type AnnouncementType = 'discounts' | 'info' | 'partnership';
+
+export interface Announcement {
+    id: number;
+    type: AnnouncementType;
+    /** In English. */
+    text: string;
+    /** In Spanish. Empty shows the English text. */
+    translation: string;
+    /** Whether the bar shows it. */
+    enabled: boolean;
 }
 
 export interface FormProps {
@@ -111,6 +180,8 @@ export interface CartItem {
     name: string;
     url: string;
     size: string;
+    /** Missing in carts saved before it was asked. */
+    orientation?: Orientation;
     quantity: number;
 }
 
@@ -122,7 +193,7 @@ export interface CartContextValue {
     /** Number of photos, counting quantities. */
     count: number;
     total: number;
-    addPhoto: (photo: Photo, size: string) => void;
+    addPhoto: (photo: Photo, size: string, orientation?: Orientation) => void;
     /** Zero removes the item. */
     setQuantity: (item: CartItem, quantity: number) => void;
     removePhotos: (photoIds: number[]) => void;
@@ -132,6 +203,10 @@ export interface CartContextValue {
 export type PlacedOrder = Order & { email_sent: boolean };
 
 export interface FinishOrderDialogProps {
+    /** The code applied in the checkout, which the order uses up. */
+    discountCode?: string;
+    /** The server refused the code: the checkout stops showing it. */
+    onDiscountRejected?: () => void;
     onClose: () => void;
     onPlaced: (order: PlacedOrder) => void;
 }

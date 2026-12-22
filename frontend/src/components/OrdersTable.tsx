@@ -11,10 +11,19 @@ import Paper from '@mui/material/Paper';
 import Select from '@mui/material/Select';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
-import { formatPrice, formatSize } from '../cart/CartContext';
+import { formatPrice } from '../cart/CartContext';
+import { formatPrint } from '../cart/formatPrint';
 import { dataGridLocaleText } from '../admin/dataGridLocale';
 import { orderStatuses } from './orderStatus';
 import { Order, OrderStatus, OrdersTableProps, Translate } from '../interfaces/Interfaces';
+
+const pad = (value: number) => String(value).padStart(2, '0');
+
+/** dd/mm/yyyy hh:mm:00, in the local time zone. The seconds are not shown: they are always 00. */
+const formatDate = (iso: string) => {
+    const date = new Date(iso);
+    return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}:00`;
+};
 
 const clientColumns = (t: Translate): GridColDef<Order>[] => [
     { field: 'first_name', headerName: t('ordersTable.name'), flex: 1, minWidth: 110 },
@@ -43,7 +52,7 @@ function OrderDialog({ order, onClose }: { order: Order; onClose: () => void }) 
                 <div className="mb-2 text-sm text-gray-600 wrap-anywhere">
                     <p>{order.first_name} {order.last_name}</p>
                     <p>{order.email} · {order.phone}</p>
-                    <p>{new Date(order.created_at).toLocaleString()}</p>
+                    <p>{formatDate(order.created_at)}</p>
                     <p><StatusLabel status={order.status} /></p>
                 </div>
                 <ul className="divide-y divide-gray-200">
@@ -53,13 +62,22 @@ function OrderDialog({ order, onClose }: { order: Order; onClose: () => void }) 
                             <div className="min-w-0 grow">
                                 <p className="truncate font-medium">{item.photo_name}</p>
                                 <p className="text-sm text-gray-600">
-                                    {formatSize(item.size)} · {item.quantity} × {formatPrice(Number(item.unit_price))}
+                                    {formatPrint(t, item.size, item.orientation)} · {item.quantity} × {formatPrice(Number(item.unit_price))}
                                 </p>
                             </div>
                             <span className="tabular-nums">{formatPrice(Number(item.subtotal))}</span>
                         </li>
                     ))}
                 </ul>
+                {order.discount_code && (
+                    <div className="flex flex-col gap-1 border-t border-gray-200 pt-3 text-sm text-gray-700">
+                        <div className="flex justify-between"><span>{t('ordersTable.subtotal')}</span><span className="tabular-nums">{formatPrice(Number(order.subtotal))}</span></div>
+                        <div className="flex justify-between">
+                            <span>{t('ordersTable.discount', { percentage: order.discount_percent })}</span>
+                            <span className="tabular-nums">−{formatPrice(Number(order.discount_amount))}</span>
+                        </div>
+                    </div>
+                )}
                 <div className="flex justify-between border-t border-gray-200 pt-3 text-lg font-medium">
                     <span>{t('common.total')}</span><span className="tabular-nums">{formatPrice(Number(order.total))}</span>
                 </div>
@@ -77,8 +95,9 @@ function OrdersTable({ orders, loading, emptyMessage, showClient = false, showTo
 
     const columns: GridColDef<Order>[] = [
         { field: 'number', headerName: t('ordersTable.order'), width: 110, sortComparator: (a: string, b: string) => Number(a.slice(4)) - Number(b.slice(4)) },
-        { field: 'created_at', headerName: t('ordersTable.date'), minWidth: 170, flex: showClient ? 0 : 1, valueFormatter: (value: string) => new Date(value).toLocaleString() },
+        { field: 'created_at', headerName: t('ordersTable.date'), minWidth: 170, flex: showClient ? 0 : 1, valueFormatter: (value: string) => formatDate(value) },
         ...(showClient ? clientColumns(t) : []),
+        { field: 'discount_code', headerName: t('ordersTable.discountCode'), width: 140 },
         {
             field: 'status', headerName: t('ordersTable.status'), width: 150, type: 'singleSelect', valueOptions: statuses.map(({ value, label }) => ({ value, label })),
             renderCell: ({ row }) => (onStatusChange ? (

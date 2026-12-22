@@ -2,7 +2,7 @@ import '@testing-library/jest-dom';
 import { cleanup, configure } from '@testing-library/react';
 import { format } from 'node:util';
 import i18n from '../src/i18n';
-import { resetApi, unexpectedRequests } from './api';
+import { mockApi, resetApi, unexpectedRequests } from './api';
 
 configure({ asyncUtilTimeout: 15000 });
 
@@ -35,6 +35,10 @@ beforeEach(() => {
         }) as MediaQueryList;
 
     resetApi();
+    // Asked for by the announcement bar, in every page that has it. A test can declare another text.
+    mockApi({ 'GET /api/announcements/?enabled=true': [], 'GET /api/announcements/': [] });
+    // Asked for by the code dropdown of the announcement form.
+    mockApi({ 'GET /api/discount-codes/?status=unused': [] });
 
     // A React warning is a bug too. A test that expects one can spy on the console itself.
     consoleProblems = [];

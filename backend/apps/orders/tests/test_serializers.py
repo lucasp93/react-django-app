@@ -26,6 +26,7 @@ class TestOrderItemSerializer:
             "photo_name": "Beach",
             "photo_url": "https://example.com/beach.jpg",
             "size": "4x6",
+            "orientation": "",
             "unit_price": "3.00",
             "quantity": 3,
             "subtotal": "9.00",
@@ -40,8 +41,12 @@ class TestOrderSerializer:
         order = make_order(items=[{}, {}])
         data = OrderSerializer(order).data
         assert set(data) == {
-            "id", "number", "first_name", "last_name", "email", "phone", "status", "total", "created_at", "items",
+            "id", "number", "first_name", "last_name", "email", "phone", "status", "subtotal",
+            "discount_code", "discount_percent", "discount_amount", "total", "created_at", "items",
         }
+        assert (data["subtotal"], data["discount_code"], data["discount_percent"], data["discount_amount"]) == (
+            "21.00", "", 0, "0.00",
+        )
         assert (data["number"], data["status"], data["total"]) == (order.number, "pending", "21.00")
         assert len(data["items"]) == 2
 
@@ -223,3 +228,25 @@ class TestNewOrderSerializer:
         with pytest.raises(RuntimeError):
             self.save(valid)
         assert not Order.objects.exists()
+
+
+@pytest.mark.django_db
+class TestOrientation:
+    def place(self, make_photo, **item):
+        photo = make_photo()
+        serializer = NewOrderSerializer(data={
+            "first_name": "Carla", "last_name": "Diaz", "email": "carla@example.com", "phone": "555 1234",
+            "items": [{"photo": photo.pk, "size": "4x6", "quantity": 1, **item}],
+        })
+        return serializer
+
+    @pytest.mark.parametrize("fields, saved", [
+        ({"orientation": "landscape"}, "landscape"), ({"orientation": "portrait"}, "portrait"), ({}, ""),
+    ])
+    def test_is_saved_with_the_item(self, make_photo, fields, saved):
+        serializer = self.place(make_photo, **fields)
+        assert serializer.is_valid(), serializer.errors
+        assert serializer.save().items.get().orientation == saved
+
+    def test_rejects_other_values(self, make_photo):
+        assert not self.place(make_photo, orientation="diagonal").is_valid()

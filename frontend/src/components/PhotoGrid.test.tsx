@@ -153,6 +153,6 @@ it('asks for the size and adds the photo to the cart', async () => {
     await user.click(await screen.findByRole('button', { name: 'Add Beach to cart' }));
     expect(screen.getByRole('dialog', { name: 'Choose a size for Beach' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Add to cart' }));
-    expect(cart.addPhoto).toHaveBeenCalledWith(makePhoto(), '4x6');
+    expect(cart.addPhoto).toHaveBeenCalledWith(makePhoto(), '4x6', 'portrait');
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 });

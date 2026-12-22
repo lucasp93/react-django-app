@@ -113,6 +113,8 @@ describe('admin pages', () => {
         ['/admin/albums', 'Albums'],
         ['/admin/photos', 'Photos'],
         ['/admin/orders', 'Orders'],
+        ['/admin/discounts', 'Discount codes'],
+        ['/admin/announcements', 'Announcements'],
         ['/admin/statistics', 'Statistics'],
         ['/albums/new', 'New album'],
         ['/albums/1/photos/new', 'New photo'],
@@ -224,7 +226,7 @@ describe('journeys', () => {
         const user = await visit('/albums/1');
 
         await user.click(await main().findByRole('button', { name: 'Add Beach to cart' }));
-        await user.click(await screen.findByRole('radio', { name: /8 × 10 in/ }));
+        await user.click(await screen.findByRole('button', { name: /8 × 10 in/ }));
         await user.click(screen.getByRole('button', { name: 'Add to cart' }));
         await user.click(await screen.findByRole('button', { name: 'Open cart, 1 photos' }));
         await user.click(await screen.findByRole('link', { name: 'Checkout' }));

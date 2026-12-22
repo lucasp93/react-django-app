@@ -21,10 +21,24 @@ const orderNumbers = () => screen.getAllByText(/^ORD-\d+$/).map((cell) => cell.t
 it('shows the number, date, status, photos and total', async () => {
     renderTable();
     const row = within((await screen.findByText('ORD-12')).closest<HTMLElement>('[role="row"]')!);
-    expect(row.getByText(new Date(ORDER.created_at).toLocaleString())).toBeVisible();
+    // dd/mm/yyyy hh:mm:00. The tests run in UTC.
+    expect(row.getByText('15/03/2026 12:00:00')).toBeVisible();
     expect(row.getByText('Pending')).toBeVisible();
     expect(row.getByText('4')).toBeVisible();
     expect(row.getByText('$21.00')).toBeVisible();
+});
+
+it('formats the date with the time, to the minute', async () => {
+    renderTable({ orders: [makeOrder({ created_at: '2026-01-05T09:07:42Z' })] });
+    expect(await screen.findByText('05/01/2026 09:07:00')).toBeVisible();
+});
+
+it('shows the discount code before the status, empty when there was none', async () => {
+    renderTable({ orders: [makeOrder({ discount_code: 'ABCD-2345' }), makeOrder({ id: 13, number: 'ORD-13' })] });
+    const headers = (await screen.findAllByRole('columnheader')).map((header) => header.textContent);
+    expect(headers.indexOf('Discount code')).toBe(headers.indexOf('Status') - 1);
+    expect(within((await screen.findByText('ORD-12')).closest<HTMLElement>('[role="row"]')!).getByText('ABCD-2345')).toBeVisible();
+    expect(within(screen.getByText('ORD-13').closest<HTMLElement>('[role="row"]')!).queryByText('ABCD-2345')).not.toBeInTheDocument();
 });
 
 it('says when it is empty', async () => {
@@ -107,6 +121,24 @@ describe('status', () => {
 });
 
 describe('details', () => {
+    it('lists the discount between the photos and the total', async () => {
+        const discounted = makeOrder({ ...ORDER, subtotal: '21.00', discount_code: 'ABCD-2345', discount_percent: 30, discount_amount: '6.30', total: '14.70' });
+        const view = renderTable({ orders: [discounted] });
+        await view.user.click(await screen.findByRole('button', { name: 'View ORD-12' }));
+        const dialog = within(await screen.findByRole('dialog', { name: 'ORD-12' }));
+        expect(dialog.getByText('Subtotal').nextSibling).toHaveTextContent('$21.00');
+        expect(dialog.getByText('Discount (30%)').nextSibling).toHaveTextContent('−$6.30');
+        expect(dialog.getByText('Total').nextSibling).toHaveTextContent('$14.70');
+        // The code is in the table, not in the details.
+        expect(dialog.queryByText(/ABCD-2345/)).not.toBeInTheDocument();
+    });
+
+    it('lists no discount when there was none', async () => {
+        const view = renderTable();
+        await view.user.click(await screen.findByRole('button', { name: 'View ORD-12' }));
+        expect(within(await screen.findByRole('dialog')).queryByText('Subtotal')).not.toBeInTheDocument();
+    });
+
     async function openDetails() {
         const view = renderTable();
         await view.user.click(await screen.findByRole('button', { name: 'View ORD-12' }));

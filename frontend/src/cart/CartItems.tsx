@@ -5,7 +5,8 @@ import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined';
 import RemoveIcon from '@mui/icons-material/Remove';
-import { formatPrice, formatSize, useCart } from './CartContext';
+import { formatPrice, useCart } from './CartContext';
+import { formatPrint } from './formatPrint';
 import { MAX_QUANTITY } from '../constants/app.constant';
 
 /** The photos in the cart. Shared by the drawer and the checkout page. */
@@ -22,17 +23,18 @@ export function CartItems() {
             {pricesError && <Alert severity="error">{pricesError}</Alert>}
             <ul className="divide-y divide-gray-200">
                 {items.map((item) => {
-                    const label = `${item.name}, ${formatSize(item.size)}`;
+                    const print = formatPrint(t, item.size, item.orientation);
+                    const label = `${item.name}, ${print}`;
                     const price = prices?.get(item.size);
                     return (
-                        <li key={`${item.photoId}|${item.size}`} aria-label={label} className="flex gap-3 py-3">
+                        <li key={`${item.photoId}|${item.size}|${item.orientation}`} aria-label={label} className="flex gap-3 py-3">
                             <img src={item.url} alt="" className="size-20 shrink-0 rounded-lg bg-gray-200 object-cover" />
                             <div className="flex min-w-0 grow flex-col justify-between">
                                 <div className="flex items-start justify-between gap-2">
                                     <div className="min-w-0">
                                         <p className="truncate font-medium">{item.name}</p>
                                         <p className="text-sm text-gray-600">
-                                            {formatSize(item.size)}{price !== undefined && ` · ${formatPrice(price)}`}
+                                            {print}{price !== undefined && ` · ${formatPrice(price)}`}
                                         </p>
                                     </div>
                                     <IconButton size="small" aria-label={t('cartItems.remove', { item: label })} onClick={() => setQuantity(item, 0)}>

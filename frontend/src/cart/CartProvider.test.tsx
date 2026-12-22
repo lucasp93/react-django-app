@@ -195,3 +195,11 @@ describe('browser storage', () => {
         expect(saved()).toEqual([good]);
     });
 });
+
+it('keeps the two orientations of a photo and size apart', async () => {
+    const { result } = await renderCart([]);
+    act(() => result.current.addPhoto(makePhoto(), '4x6', 'portrait'));
+    act(() => result.current.addPhoto(makePhoto(), '4x6', 'landscape'));
+    act(() => result.current.addPhoto(makePhoto(), '4x6', 'landscape'));
+    expect(result.current.items.map(({ orientation, quantity }) => [orientation, quantity])).toEqual([['portrait', 1], ['landscape', 2]]);
+});

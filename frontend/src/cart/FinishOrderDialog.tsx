@@ -13,7 +13,7 @@ import { useCart } from './CartContext';
 import { FinishOrderDialogProps } from '../interfaces/Interfaces';
 
 /** Asks for the client's details, prefilled from the account when logged in, and places the order. */
-function FinishOrderDialog({ onClose, onPlaced }: FinishOrderDialogProps) {
+function FinishOrderDialog({ discountCode, onDiscountRejected, onClose, onPlaced }: FinishOrderDialogProps) {
     const { t } = useTranslation();
     const { user, refreshUser } = useAuth();
     const { items, removePhotos, clear } = useCart();
@@ -31,7 +31,8 @@ function FinishOrderDialog({ onClose, onPlaced }: FinishOrderDialogProps) {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     ...details,
-                    items: items.map(({ photoId, size, quantity }) => ({ photo: photoId, size, quantity })),
+                    ...(discountCode ? { discount_code: discountCode } : {}),
+                    items: items.map(({ photoId, size, orientation, quantity }) => ({ photo: photoId, size, orientation, quantity })),
                 }),
             });
             const data = await response.json().catch(() => null);
@@ -41,6 +42,10 @@ function FinishOrderDialog({ onClose, onPlaced }: FinishOrderDialogProps) {
                 onPlaced(data);
             } else if (response.status === 401) {
                 setError(t('finishOrderDialog.sessionExpired'));
+            } else if (data?.discount_code) {
+                // Used up since it was checked, or deleted: the order was not placed.
+                onDiscountRejected?.();
+                setError(t('finishOrderDialog.invalidDiscount'));
             } else if (data?.unavailable_photos) {
                 removePhotos(data.unavailable_photos.map(Number));
                 setError(t('finishOrderDialog.unavailablePhotos'));

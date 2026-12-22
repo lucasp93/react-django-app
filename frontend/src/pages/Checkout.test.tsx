@@ -1,5 +1,5 @@
 import { act, screen, waitFor } from '@testing-library/react';
-import { mockApi, reply } from '../../test/api';
+import { lastRequest, mockApi, reply } from '../../test/api';
 import { MEMBER, makeCartItem, makePlacedOrder } from '../../test/fixtures';
 import { renderApp } from '../../test/render';
 import Checkout from './Checkout';
@@ -101,5 +101,98 @@ describe('when the session closes for inactivity', () => {
         await placeOrder(true);
         closeSession();
         expect(screen.queryByText(/carla@example.com/)).not.toBeInTheDocument();
+    });
+});
+
+describe('discount code', () => {
+    const VALIDATE = 'POST /api/discount-codes/validate/';
+    const apply = async (user: ReturnType<typeof renderCheckout>['user'], code = 'ABCD-2345') => {
+        await user.type(screen.getByRole('textbox', { name: 'Code' }), code);
+        await user.click(screen.getByRole('button', { name: 'Apply code' }));
+    };
+
+    it('cannot be applied without a code', () => {
+        renderCheckout();
+        expect(screen.getByRole('button', { name: 'Apply code' })).toBeDisabled();
+    });
+
+    it('takes the percentage off the total and lists it between the photos and the total', async () => {
+        mockApi({ [VALIDATE]: { code: 'ABCD-2345', percentage: 30 } });
+        const { user } = renderCheckout();
+        await apply(user);
+        expect(await screen.findByText('Discount applied: 30% off.')).toBeVisible();
+        expect(screen.queryByText(/ABCD-2345/)).not.toBeInTheDocument();
+        expect(lastRequest('POST', '/api/discount-codes/validate/').body).toEqual({ code: 'ABCD-2345' });
+        expect(screen.getByText('Subtotal').nextSibling).toHaveTextContent('$9.00');
+        expect(screen.getByText('Discount (30%)').nextSibling).toHaveTextContent('−$2.70');
+        expect(screen.getByText('Total').nextSibling).toHaveTextContent('$6.30');
+    });
+
+    it('works out other percentages', async () => {
+        mockApi({ [VALIDATE]: { code: 'ABCD-2345', percentage: 50 } });
+        const view = renderCheckout();
+        await apply(view.user);
+        await screen.findByText('Subtotal');
+        expect(screen.getByText('Total').nextSibling).toHaveTextContent('$4.50');
+    });
+
+    it('can be removed', async () => {
+        mockApi({ [VALIDATE]: { code: 'ABCD-2345', percentage: 30 } });
+        const { user } = renderCheckout();
+        await apply(user);
+        await user.click(await screen.findByRole('button', { name: 'Remove' }));
+        expect(screen.queryByText('Subtotal')).not.toBeInTheDocument();
+        expect(screen.getByRole('textbox', { name: 'Code' })).toBeVisible();
+    });
+
+    it.each([
+        ['a code that is not valid', reply(400, { code: ['This code is not valid.'] }), 'This code is not valid.'],
+        ['a server error', reply(500), 'Something went wrong. Please try again.'],
+    ])('says so for %s, and takes nothing off', async (_name, handler, message) => {
+        mockApi({ [VALIDATE]: handler });
+        const { user } = renderCheckout();
+        await apply(user, 'NOPE');
+        expect(await screen.findByText(message)).toBeVisible();
+        expect(screen.queryByText('Subtotal')).not.toBeInTheDocument();
+    });
+
+    it('is sent with the order, which shows the discount afterwards', async () => {
+        mockApi({
+            [VALIDATE]: { code: 'ABCD-2345', percentage: 30 },
+            'POST /api/orders/': reply(201, makePlacedOrder({ subtotal: '9.00', discount_code: 'ABCD-2345', discount_percent: 30, discount_amount: '2.70', total: '6.30' })),
+        });
+        const items = [makeCartItem({ quantity: 3 })];
+        const { user } = renderCheckout({ items, total: 9, count: 3, clear: () => void items.splice(0) });
+        await apply(user);
+        await screen.findByText('Subtotal');
+        await user.click(finish());
+        await user.click(screen.getByRole('button', { name: 'Place order' }));
+        expect(await screen.findByRole('heading', { name: 'Thank you!' })).toBeVisible();
+        expect(lastRequest('POST', '/api/orders/').body).toMatchObject({ discount_code: 'ABCD-2345' });
+        const message = screen.getByText(/Discount \(30%\): −\$2\.70/);
+        expect(message).toHaveTextContent('Total: $6.30');
+        expect(screen.queryByText(/ABCD-2345/)).not.toBeInTheDocument();
+    });
+
+    it('is dropped when the server refuses it, and the order is not placed', async () => {
+        mockApi({
+            [VALIDATE]: { code: 'ABCD-2345', percentage: 30 },
+            'POST /api/orders/': reply(400, { discount_code: ['This code is not valid.'] }),
+        });
+        const { user } = renderCheckout();
+        await apply(user);
+        await screen.findByText('Subtotal');
+        await user.click(finish());
+        await user.click(screen.getByRole('button', { name: 'Place order' }));
+        expect(await screen.findByText(/no longer valid/)).toBeVisible();
+        await user.click(screen.getByRole('button', { name: 'Cancel' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        expect(screen.queryByText('Subtotal')).not.toBeInTheDocument();
+        expect(screen.queryByRole('heading', { name: 'Thank you!' })).not.toBeInTheDocument();
+    });
+
+    it('is not offered with an empty cart', () => {
+        renderCheckout({});
+        expect(screen.queryByRole('button', { name: 'Apply code' })).not.toBeInTheDocument();
     });
 });

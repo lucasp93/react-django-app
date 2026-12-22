@@ -14,7 +14,7 @@ def send_order_confirmation(order):
     order is already saved, so a mail problem must not make it fail.
     """
     lines = [
-        f"- {item.quantity} x {item.photo_name} ({item.size} in): {CURRENCY_SYMBOL}{item.subtotal:.2f}"
+        f"- {item.quantity} x {item.photo_name} ({item.size} in{f", {item.orientation}" if item.orientation else ""}): {CURRENCY_SYMBOL}{item.subtotal:.2f}"
         for item in order.items.all()
     ]
     email = EmailMessage(
@@ -26,6 +26,14 @@ def send_order_confirmation(order):
             "",
             *lines,
             "",
+            *(
+                [
+                    f"Subtotal: {CURRENCY_SYMBOL}{order.subtotal:.2f}",
+                    f"Discount {order.discount_code} ({order.discount_percent}%): -{CURRENCY_SYMBOL}{order.discount_amount:.2f}",
+                ]
+                if order.discount_amount
+                else []
+            ),
             f"Total: {CURRENCY_SYMBOL}{order.total:.2f}",
             "",
             "We will contact you soon with the next steps.",

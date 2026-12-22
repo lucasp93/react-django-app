@@ -1,14 +1,18 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import AnnouncementBar from "../components/AnnouncementBar";
 import NavBar from "../components/NavBar";
 import PhotoGallery from "../components/PhotoGallery";
 import AlbumGallery from "../components/AlbumGallery";
 import AppFooter from "../components/AppFooter";
+import ChatBot from "../components/ChatBot";
 import Contact from "../pages/Contact";
 import AlbumPhotosPage from './AlbumPhotosPage';
 import AdminUsers from './AdminUsers';
 import AdminAlbums from './AdminAlbums';
 import AdminPhotos from './AdminPhotos';
 import AdminOrders from './AdminOrders';
+import AdminDiscounts from './AdminDiscounts';
+import AdminAnnouncements from './AdminAnnouncements';
 import AdminStatistics from './AdminStatistics';
 import AboutMe from './AboutMe';
 import AlbumCreate from './AlbumCreate';
@@ -33,6 +37,7 @@ function Home() {
             <AuthProvider>
             <CartProvider>
             <div className="flex min-h-screen flex-col">
+                <AnnouncementBar />
                 <NavBar />
                 {/* Grows to push the footer to the bottom */}
                 <main className="mx-auto flex w-full max-w-384 grow flex-col items-center px-3 py-6 sm:px-6">   
@@ -47,6 +52,8 @@ function Home() {
                             <Route path='/admin/albums' element={<AdminAlbums />} />
                             <Route path='/admin/photos' element={<AdminPhotos />} />
                             <Route path='/admin/orders' element={<AdminOrders />} />
+                            <Route path='/admin/discounts' element={<AdminDiscounts />} />
+                            <Route path='/admin/announcements' element={<AdminAnnouncements />} />
                             <Route path='/admin/statistics' element={<AdminStatistics />} />
                             <Route path='/albums/new' element={<AlbumCreate />} />
                             <Route path='/albums/:album_id/photos/new' element={<PhotoCreate />} />
@@ -66,6 +73,7 @@ function Home() {
                     </Routes>
                 </main>
                 <AppFooter name="React Python App" />
+                <ChatBot />
             </div>
             </CartProvider>
             </AuthProvider>

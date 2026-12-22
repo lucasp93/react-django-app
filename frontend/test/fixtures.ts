@@ -1,4 +1,4 @@
-import type { Album, CartItem, Order, OrderItem, Photo, PlacedOrder, User } from '../src/interfaces/Interfaces';
+import type { Album, CartItem, DiscountCode, Order, OrderItem, Photo, PlacedOrder, User } from '../src/interfaces/Interfaces';
 
 export const MEMBER: User = {
     id: 2,
@@ -66,6 +66,10 @@ export const makeOrder = (fields: Partial<Order> = {}): Order => ({
     email: 'carla@example.com',
     phone: '555 1234',
     status: 'pending',
+    subtotal: '9.00',
+    discount_code: '',
+    discount_percent: 0,
+    discount_amount: '0.00',
     total: '9.00',
     created_at: '2026-03-15T12:00:00Z',
     items: [makeOrderItem()],
@@ -75,5 +79,21 @@ export const makeOrder = (fields: Partial<Order> = {}): Order => ({
 export const makePlacedOrder = (fields: Partial<PlacedOrder> = {}): PlacedOrder => ({
     ...makeOrder(),
     email_sent: true,
+    ...fields,
+});
+
+export const makeDiscountCode = (fields: Partial<DiscountCode> = {}): DiscountCode => ({
+    id: 1,
+    code: 'ABCD-2345',
+    status: 'unused',
+    username: null,
+    email: null,
+    percentage: 30,
+    order: null,
+    order_id: null,
+    max_uses: 1,
+    uses_left: 1,
+    expires_on: null,
+    created_at: '2026-03-15T12:00:00Z',
     ...fields,
 });

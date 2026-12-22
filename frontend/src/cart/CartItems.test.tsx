@@ -75,3 +75,8 @@ describe('CartTotal', () => {
         expect(screen.getByText('–')).toBeVisible();
     });
 });
+
+it('says the orientation of each print', () => {
+    renderApp(<CartItems />, { cart: { items: [makeCartItem({ orientation: 'landscape' })] } });
+    expect(screen.getByRole('listitem', { name: 'Beach, 4 × 6 in, Landscape' })).toBeVisible();
+});

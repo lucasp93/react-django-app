@@ -67,7 +67,7 @@ test/             Setup and helpers of the tests
 | `/reset-password` | Anyone, to ask for the link that changes a password |
 | `/reset-password/confirm` | Anyone with that link, to choose the new password |
 | `/favorites`, `/orders` | Logged in |
-| `/admin/users`, `/admin/albums`, `/admin/photos`, `/admin/orders`, `/admin/statistics` | Admin |
+| `/admin/users`, `/admin/albums`, `/admin/photos`, `/admin/orders`, `/admin/discounts`, `/admin/announcements`, `/admin/statistics` | Admin |
 | `/albums/new`, `/albums/:album_id/photos/new` | Admin |
 
 The way to `/reset-password` is "Forgot or change your password?" in the login page. The user menu has no option for it, so users who are logged in log out first. After choosing the new password, they go to the login.
@@ -76,6 +76,7 @@ The way to `/reset-password` is "Forgot or change your password?" in the login p
 
 - **API requests:** use `apiFetch` from `src/auth/api.ts` when the response depends on the user. It sends the session token and logs out when the token expires. The public forms, such as login, sign-up and password reset, use `fetch`, so that an expired token doesn't get in their way.
 - **New admin page:** define its fields and columns in `src/admin/resources.ts` and render `AdminResourcePage`. Put the route inside `RequireAdmin`.
+- **Announcements:** the bar of the home page is not in the translation files. Admins write each announcement and its Spanish translation in `/admin/announcements`; for the Discounts type, the form lists the unused codes to add one to the texts.
 - **Photo images:** the photo forms let admins choose between **Add URL** and **Upload from device** (choose a file or drag it). Uploading is not available yet: saving with a file shows a message and sends nothing. Once the app is deployed with cloud storage, implement `uploadImage()` in `src/admin/upload.ts` so it uploads the file and returns its storage path. That path is saved as the photo's `url`, and a saved `url` that doesn't start with `http(s)://` opens in the device option. The backend stores `url` in a `URLField`, which will need to accept storage paths too.
 - **Passwords:** use `PasswordField` from `src/components/PasswordField.tsx`, which has the button to show what was typed.
 - **Types and constants:** declare interfaces and types in `src/interfaces/Interfaces.tsx`, and module-level constants in `src/constants/app.constant.ts`, not in the file that uses them. Functions, React contexts and the i18n setup stay in their own files.

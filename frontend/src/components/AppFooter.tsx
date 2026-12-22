@@ -9,6 +9,7 @@ function AppFooter({ name }: AppFooterProps) {
     const { t } = useTranslation();
     const currentYear = new Date().getFullYear();
 
+    // The chatbot lists the same networks: SOCIAL_LINKS in backend/core/settings.py.
     return (
         <footer className="mt-auto bg-white px-4 py-4 text-center shadow-md">
             <div className="mb-1 flex justify-center gap-2">

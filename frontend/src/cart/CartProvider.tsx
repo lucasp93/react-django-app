@@ -7,10 +7,11 @@ import { CART_STORAGE_KEY, MAX_QUANTITY } from '../constants/app.constant';
 /** The browser storage can be damaged, edited or left by an older version of the app. */
 function isCartItem(value: unknown): value is CartItem {
     if (!value || typeof value !== 'object') return false;
-    const { photoId, name, url, size, quantity } = value as Record<string, unknown>;
+    const { photoId, name, url, size, orientation, quantity } = value as Record<string, unknown>;
     return (
         Number.isInteger(photoId) &&
         [name, url, size].every((text) => typeof text === 'string') &&
+        [undefined, 'portrait', 'landscape'].includes(orientation as string | undefined) &&
         Number.isInteger(quantity) &&
         Number(quantity) >= 1 &&
         Number(quantity) <= MAX_QUANTITY
@@ -26,7 +27,7 @@ function loadItems(): CartItem[] {
     }
 }
 
-const isSame = (a: CartItem, b: CartItem) => a.photoId === b.photoId && a.size === b.size;
+const isSame = (a: CartItem, b: CartItem) => a.photoId === b.photoId && a.size === b.size && a.orientation === b.orientation;
 
 /** Keeps the cart in the browser, so it works without an account and survives reloads. */
 function CartProvider({ children }: { children: ReactNode }) {
@@ -63,8 +64,8 @@ function CartProvider({ children }: { children: ReactNode }) {
             pricesError,
             count: items.reduce((sum, item) => sum + item.quantity, 0),
             total: items.reduce((sum, item) => sum + (prices?.get(item.size) ?? 0) * item.quantity, 0),
-            addPhoto: (photo, size) => {
-                const added: CartItem = { photoId: Number(photo.id), name: photo.name, url: photo.url, size, quantity: 1 };
+            addPhoto: (photo, size, orientation) => {
+                const added: CartItem = { photoId: Number(photo.id), name: photo.name, url: photo.url, size, orientation, quantity: 1 };
                 setItems((current) =>
                     current.some((item) => isSame(item, added))
                         ? current.map((item) =>

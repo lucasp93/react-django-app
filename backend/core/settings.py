@@ -53,6 +53,8 @@ INSTALLED_APPS = [
     "apps.albums",
     "apps.photos",
     "apps.orders",
+    "apps.chat",
+    "apps.discounts",
 ]
 
 AUTH_USER_MODEL = "users.User"
@@ -67,7 +69,11 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         # These are public and send email: keep them from being abused.
         "contact": "10/hour",
+        # Every message costs a call to the AI provider.
+        "chat": "60/hour",
         "orders": "20/hour",
+        # Checking a code is public: this keeps it from being used to guess codes.
+        "discount_codes": "30/hour",
         "password_reset": "10/hour",
         "password_reset_account": "5/hour",
     },
@@ -197,6 +203,47 @@ PASSWORD_RESET_TIMEOUT = 60 * 60
 
 # The photographer's inbox: where contact form messages are delivered.
 CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "")
+# Also shown by the chatbot. They default to the sample details of the contact page, which are
+# CONTACT_PHONE and CONTACT_ADDRESS in frontend/src/constants/app.constant.ts: keep them equal.
+CONTACT_PHONE = os.getenv("CONTACT_PHONE") or "+1 555 012 3456"
+CONTACT_ADDRESS = os.getenv("CONTACT_ADDRESS") or "123 Sample Street, Springfield"
+# Social networks, linked by the chatbot. They default to the ones in the footer of the website
+# (frontend/src/components/AppFooter.tsx): keep them equal. Set a variable to "-" to leave one out.
+SOCIAL_LINKS = {
+    name: url
+    for name, url in {
+        "Instagram": os.getenv("SOCIAL_INSTAGRAM_URL") or "https://www.instagram.com",
+        "Twitter": os.getenv("SOCIAL_TWITTER_URL") or "https://www.twitter.com",
+        "LinkedIn": os.getenv("SOCIAL_LINKEDIN_URL") or "https://www.linkedin.com",
+    }.items()
+    if url != "-"
+}
+
+
+def _env_list(name, default):
+    """A comma separated environment variable, without blanks."""
+    return [item.strip() for item in (os.getenv(name) or default).split(",") if item.strip()]
+
+
+# Chatbot (POST /api/chat/), built on Google's google-genai SDK.
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+# Tried in order: when one fails for good (discontinued, overloaded), the next one answers.
+CHATBOT_MODELS = _env_list("CHATBOT_MODELS", "gemini-3.1-flash,gemini-3.1-flash-lite")
+# Passed to the SDK as HttpRetryOptions: each model is retried this way before moving to the next.
+CHATBOT_RETRY_ATTEMPTS = int(os.getenv("CHATBOT_RETRY_ATTEMPTS") or 3)  # Tries, including the first.
+CHATBOT_RETRY_INITIAL_DELAY = float(os.getenv("CHATBOT_RETRY_INITIAL_DELAY") or 1.0)  # Seconds.
+CHATBOT_RETRY_MAX_DELAY = float(os.getenv("CHATBOT_RETRY_MAX_DELAY") or 8.0)  # Seconds.
+CHATBOT_RETRY_EXP_BASE = float(os.getenv("CHATBOT_RETRY_EXP_BASE") or 2.0)
+CHATBOT_RETRY_JITTER = float(os.getenv("CHATBOT_RETRY_JITTER") or 1.0)
+# HTTP statuses that are retried, and that make the next model be tried when they persist.
+CHATBOT_RETRYABLE_STATUS_CODES = [
+    int(code) for code in _env_list("CHATBOT_RETRYABLE_STATUS_CODES", "404,429,500,502,503,504")
+]
+CHATBOT_TIMEOUT_MS = int(os.getenv("CHATBOT_TIMEOUT_MS") or 20000)  # Per request to the provider.
+CHATBOT_TEMPERATURE = float(os.getenv("CHATBOT_TEMPERATURE") or 0.4)
+CHATBOT_MAX_OUTPUT_TOKENS = int(os.getenv("CHATBOT_MAX_OUTPUT_TOKENS") or 1024)
+# Photos listed to the model; the rest are reached through their album.
+CHATBOT_MAX_PHOTOS = int(os.getenv("CHATBOT_MAX_PHOTOS") or 200)
 
 CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
 CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND", "redis://localhost:6379/1")

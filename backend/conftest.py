@@ -8,6 +8,7 @@ from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
 from apps.albums.models import Album
+from apps.discounts.models import DiscountCode
 from apps.orders.models import Order, OrderItem
 from apps.photos.models import Photo
 from apps.users.models import User
@@ -102,6 +103,14 @@ def make_order(db):
             Order.objects.filter(pk=order.pk).update(created_at=created_at)
         order.refresh_from_db()
         return order
+
+    return make
+
+
+@pytest.fixture
+def make_code(db):
+    def make(**fields):
+        return DiscountCode.create_random(**{"percentage": 30, **fields})
 
     return make
 

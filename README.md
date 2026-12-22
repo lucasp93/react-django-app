@@ -4,7 +4,7 @@ Website for a photographer, with a React frontend and a Django REST API.
 
 - **Visitors** can browse albums by event, read about the sessions, send a message through the contact form, and order photo prints without an account.
 - **Registered users** can also save favorite photos and see the orders they made, and their details are filled in when they order.
-- **Admins** can manage users, albums and photos, look up the orders received and update their status, and see order and sales statistics.
+- **Admins** can manage users, albums and photos, look up the orders received and update their status, and see order and sales statistics. They can also create discount codes with an optional expiration date, email them to users, and write the announcements of the home page in English and Spanish.
 
 Anyone with an account can change a forgotten or known password through a link sent by email. Sessions close after 30 minutes without activity, and 5 wrong passwords in a row lock an account for 15 minutes.
 
