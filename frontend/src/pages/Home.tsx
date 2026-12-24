@@ -45,7 +45,7 @@ function Home() {
                             <NavBar />
                             {/* Grows to push the footer to the bottom */}
                             <main className="mx-auto flex w-full max-w-384 grow flex-col items-center px-3 py-6 sm:px-6">
-                                <div className="mx-auto flex w-full max-w-7xl grow flex-col px-0 py-6 sm:px-6 border rounded-lg bg-gradient-to-b from-white/90 via-neutral-100 to-gray-200/80 border-neutral-300/70 shadow-sm">
+                                <div className="mx-auto flex items-center w-full max-w-7xl grow flex-col px-0 py-6 sm:px-6 border rounded-lg bg-gradient-to-b from-white/90 via-neutral-100 to-gray-200/80 border-neutral-300/70 shadow-sm">
                                     <Routes>
                                         <Route path='/' element={<PhotoGallery />} />
                                         <Route path='/login' element={<Login />} />

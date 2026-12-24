@@ -82,7 +82,7 @@ describe('public pages', () => {
         ['/checkout', 'Finish order'],
         ['/contact', 'Send message'],
         ['/about-me', 'About Me'],
-        ['/info/experiences', 'The experience'],
+        ['/info/experiences', 'The Experience'],
         ['/info/testimonials', 'Testimonials'],
         ['/portfolio/family', 'No albums found'],
         ['/albums', 'No albums found'],
