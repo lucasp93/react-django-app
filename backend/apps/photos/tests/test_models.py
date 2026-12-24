@@ -113,6 +113,7 @@ def test_to_dict(make_photo):
         "name": "Beach",
         "author": "Bea",
         "featured": True,
+        "cover": True,
         "url": "https://example.com/b.jpg",
         "album_id": photo.album.pk,
         "created_at": photo.created_at.isoformat(),

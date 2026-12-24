@@ -14,13 +14,14 @@ import PhotoCameraIcon from '@mui/icons-material/PhotoCameraOutlined';
 import ScheduleIcon from '@mui/icons-material/Schedule';
 import { eventOptions } from '../admin/resources';
 import { errorMessage } from '../auth/api';
-import { CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_PHONE } from '../constants/app.constant';
+import { useSettings } from '../settings/settingsStore';
 
 function Contact() {
     const { t } = useTranslation();
+    const settings = useSettings();
     // Shown to clients before and after they send a message.
     const responseTime = t('contactPage.responseTimeValue');
-    const sessionOptions = [...eventOptions(t), { value: 'other', label: t('contactPage.other') }];
+    const sessionOptions = [...eventOptions(), { value: 'other', label: t('contactPage.other') }];
     const [error, setError] = useState('');
     const [sending, setSending] = useState(false);
     const [sentTo, setSentTo] = useState('');
@@ -50,9 +51,9 @@ function Contact() {
     };
 
     const details = [
-        { Icon: PhoneIcon, label: t('contactPage.phoneLabel'), value: <Link href={`tel:${CONTACT_PHONE.replace(/\s/g, '')}`} color="inherit">{CONTACT_PHONE}</Link> },
-        { Icon: EmailIcon, label: t('contactPage.emailLabel'), value: <Link href={`mailto:${CONTACT_EMAIL}`} color="inherit">{CONTACT_EMAIL}</Link> },
-        { Icon: LocationOnIcon, label: t('contactPage.addressLabel'), value: CONTACT_ADDRESS },
+        { Icon: PhoneIcon, label: t('contactPage.phoneLabel'), value: <Link href={`tel:${settings.contact_phone.replace(/\s/g, '')}`} color="inherit">{settings.contact_phone}</Link> },
+        { Icon: EmailIcon, label: t('contactPage.emailLabel'), value: <Link href={`mailto:${settings.contact_email}`} color="inherit">{settings.contact_email}</Link> },
+        { Icon: LocationOnIcon, label: t('contactPage.addressLabel'), value: settings.contact_address },
     ];
 
     return (

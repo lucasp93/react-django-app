@@ -5,7 +5,7 @@ import { makeAlbum, makePhoto } from '../../test/fixtures';
 import { SWIPER_ARROWS_CLASS } from '../constants/app.constant';
 import Testimonials from './Testimonials';
 
-// A wedding album with a featured photo, a birthday album without photos before one with,
+// A wedding album with a chosen cover, a birthday album without photos before one with,
 // and no family album.
 const ALBUMS = [
     makeAlbum({ id: 1, event: 'wedding' }),
@@ -14,7 +14,7 @@ const ALBUMS = [
 ];
 const PHOTOS = [
     makePhoto({ id: 10, album: 1, url: 'https://example.com/beach.jpg' }),
-    makePhoto({ id: 11, album: 1, featured: true, url: 'https://example.com/vows.jpg' }),
+    makePhoto({ id: 11, album: 1, cover: true, url: 'https://example.com/vows.jpg' }),
     makePhoto({ id: 12, album: 3, url: 'https://example.com/cake.jpg' }),
 ];
 
@@ -49,7 +49,7 @@ it('shows each review, with the event of the album its photo is from', async () 
 
 it('takes one photo from an album of each event first', async () => {
     await renderPage();
-    // The featured photo of the wedding album.
+    // The cover of the wedding album.
     expect(within(reviewOf('Laura')).getByRole('img')).toHaveAttribute('src', 'https://example.com/vows.jpg');
     // The first birthday album without photos is skipped.
     expect(within(reviewOf('Marta')).getByRole('img')).toHaveAttribute('src', 'https://example.com/cake.jpg');

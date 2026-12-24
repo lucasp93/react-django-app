@@ -278,8 +278,8 @@ class TestUserList:
     def test_ordering(self, as_admin, users, ordering, expected):
         assert self.usernames(as_admin, ordering=ordering) == [users[key].username for key in expected]
 
-    def test_invalid_role_filter_is_400(self, as_admin):
-        assert as_admin.get(USERS_URL, {"role": "owner"}).status_code == 400
+    def test_unknown_role_filter_is_empty(self, as_admin):
+        assert self.usernames(as_admin, role="owner") == []
 
 
 class TestUserManagement:

@@ -67,7 +67,7 @@ test/             Setup and helpers of the tests
 | `/reset-password` | Anyone, to ask for the link that changes a password |
 | `/reset-password/confirm` | Anyone with that link, to choose the new password |
 | `/favorites`, `/orders` | Logged in |
-| `/admin/users`, `/admin/albums`, `/admin/photos`, `/admin/orders`, `/admin/discounts`, `/admin/announcements`, `/admin/statistics` | Admin |
+| `/admin/users`, `/admin/albums`, `/admin/photos`, `/admin/featured`, `/admin/orders`, `/admin/discounts`, `/admin/announcements`, `/admin/statistics`, `/admin/settings` | Admin |
 | `/albums/new`, `/albums/:album_id/photos/new` | Admin |
 
 The way to `/reset-password` is "Forgot or change your password?" in the login page. The user menu has no option for it, so users who are logged in log out first. After choosing the new password, they go to the login.
@@ -76,9 +76,11 @@ The way to `/reset-password` is "Forgot or change your password?" in the login p
 
 - **API requests:** use `apiFetch` from `src/auth/api.ts` when the response depends on the user. It sends the session token and logs out when the token expires. The public forms, such as login, sign-up and password reset, use `fetch`, so that an expired token doesn't get in their way.
 - **New admin page:** define its fields and columns in `src/admin/resources.ts` and render `AdminResourcePage`. Put the route inside `RequireAdmin`.
+- **Home carousel and album covers:** admins choose the featured photos in `/admin/featured`, with a tab for each type of session (the album types of the settings). Both flags also have a switch in the list of the Photos page, and admins can set the cover with the star on each photo of an album page. See [Featured photos and album covers](../backend/README.md#featured-photos-and-album-covers).
 - **Announcements:** the bar of the home page is not in the translation files. Admins write each announcement and its Spanish translation in `/admin/announcements`; for the Discounts type, the form lists the unused codes to add one to the texts.
 - **Photo images:** the photo forms let admins choose between **Add URL** and **Upload from device** (choose a file or drag it). Uploading is not available yet: saving with a file shows a message and sends nothing. Once the app is deployed with cloud storage, implement `uploadImage()` in `src/admin/upload.ts` so it uploads the file and returns its storage path. That path is saved as the photo's `url`, and a saved `url` that doesn't start with `http(s)://` opens in the device option. The backend stores `url` in a `URLField`, which will need to accept storage paths too.
 - **Passwords:** use `PasswordField` from `src/components/PasswordField.tsx`, which has the button to show what was typed.
+- **Settings:** values that admins change in `/admin/settings` are read from `src/settings/settingsStore.ts`, with `useSettings()` in components and `getSettings()` elsewhere. `app.constant.ts` keeps their initial values, marked `Setting`, only for reference and as a fallback if they can't be loaded.
 - **Types and constants:** declare interfaces and types in `src/interfaces/Interfaces.tsx`, and module-level constants in `src/constants/app.constant.ts`, not in the file that uses them. Functions, React contexts and the i18n setup stay in their own files.
 - **Styles:** Material UI provides the components, and Tailwind handles layout, spacing and colors. Tailwind classes override Material UI's styles, so use `className` instead of `sx`.
 - **Sessions:** they close after 30 minutes without using the mouse, keyboard or touch screen, counting every open tab (`src/auth/inactivity.ts`). While the user is active, the app tells the backend at most every 30 seconds. A component that keeps personal details on screen should hide them on `SESSION_IDLE_EVENT`, as `Checkout` does. To change the time, also change `AUTH_IDLE_TIMEOUT` in the backend.
@@ -89,10 +91,10 @@ The way to `/reset-password` is "Forgot or change your password?" in the login p
 
 | What | Where |
 |---|---|
-| Testimonials (sample data) | `testimonialsPage` in `src/locale/*/translation.json`; the rating in `TESTIMONIALS_RATING`, in `src/constants/app.constant.ts`. The photos come from the albums: one per event first (wedding, birthday, family), then other albums; each is the album's featured photo, or its first |
-| Contact details: phone, email and studio address (sample data) | `CONTACT_PHONE`, `CONTACT_EMAIL` and `CONTACT_ADDRESS` in `src/constants/app.constant.ts` |
+| Testimonials (sample data) | `testimonialsPage` in `src/locale/*/translation.json`; the rating in `TESTIMONIALS_RATING`, in `src/constants/app.constant.ts`. The photos come from the albums: one per album type first, then other albums; each is the album's cover |
+| Contact details: phone, email and studio address (sample data) | `/admin/settings`, Contact tab |
 | Response time on the contact page | `contactPage.responseTimeValue` in `src/locale/*/translation.json` |
 | Session description | `experiencesPage` in `src/locale/*/translation.json` |
 | Home page carousel photos | The admin Photos page: mark them as Featured |
-| About Me text (sample data) | `aboutMePage` in `src/locale/*/translation.json`; the photo in `ABOUT_ME_PHOTO_URL`, in `src/constants/app.constant.ts` |
+| About Me text (sample data) | `aboutMePage` in `src/locale/*/translation.json`; the photo in `/admin/settings`, Users tab |
 | Print prices | `apps/orders/pricing.py`, in the backend |

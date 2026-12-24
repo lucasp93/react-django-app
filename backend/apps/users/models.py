@@ -13,13 +13,14 @@ class UserManager(DjangoUserManager):
 
 class User(AbstractUser):
     ROLE_ADMIN = "admin"
+    # The initial roles. Admins change them in the settings (apps.app_settings).
     ROLE_CHOICES = [
         (ROLE_ADMIN, "Admin"),
         ("editor", "Editor"),
         ("user", "User"),
     ]
 
-    role = models.CharField(max_length=20, choices=ROLE_CHOICES, default="user")
+    role = models.CharField(max_length=20, default="user")
     # Email is a login identifier, so it has to identify exactly one account.
     email = models.EmailField("email address", unique=True)
     phone = models.CharField(max_length=30, blank=True)

@@ -6,6 +6,7 @@ django-phonenumber-field>=8.5.0
 djangorestframework>=3.18.0
 djangorestframework-simplejwt>=5.5.1
 google-genai>=2.33.0
+drf-spectacular>=0.30.0
 drf-nested-routers>=0.95.3
 phonenumbers>=8.5.0
 psycopg2-binary>=2.9.12

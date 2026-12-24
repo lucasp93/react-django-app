@@ -30,6 +30,7 @@ function AlbumPhotosPage() {
         <PhotoGrid
             endpoint={`/api/photos/?album_id=${album_id}`}
             emptyMessage={t('albumPhotosPage.empty')}
+            canSetCover={isAdmin}
             header={
                 <>
                     {isAdmin && (

@@ -98,7 +98,6 @@ def test_unique_fields(make_user, field):
         ("username", "has spaces"),
         ("email", ""),
         ("email", "not an email"),
-        ("role", "owner"),
         ("phone", "1" * 31),
     ],
 )

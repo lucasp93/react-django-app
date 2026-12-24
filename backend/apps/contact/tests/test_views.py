@@ -1,4 +1,4 @@
-"""No database is needed: pytest-django fails any test here that tries to use one."""
+"""The database is only read for the album types of the settings."""
 
 from smtplib import SMTPAuthenticationError
 
@@ -13,6 +13,8 @@ DATA = {
     "date": "2027-05-20",
     "message": "Hello!\nAre you available?",
 }
+
+pytestmark = pytest.mark.django_db
 
 
 def send(api, **overrides):

@@ -7,6 +7,7 @@ import { useAuth } from '../auth/AuthContext';
 import AlbumGalleryItems from './AlbumGalleryItems';
 import CardGrid from './CardGrid';
 import { Album } from '../interfaces/Interfaces';
+import { albumTypeLabel } from '../settings/settingsStore';
 
 function AlbumGalleryContent({ event }: { event?: string }) {
     const { t, i18n } = useTranslation();
@@ -50,7 +51,7 @@ function AlbumGalleryContent({ event }: { event?: string }) {
                     </Button>
                 </div>
             )}
-            <Typography variant="h5" component="h1" className="py-8 text-center capitalize">{event ? t(`events.${event}`, { defaultValue: event }) : t('albumGallery.title')}</Typography>
+            <Typography variant="h5" component="h1" className="py-8 text-center capitalize">{event ? albumTypeLabel(event) : t('albumGallery.title')}</Typography>
             {error && <Alert severity="error">{error}</Alert>}
             {albums?.length === 0 && <Typography variant="h5" component="p" className="py-8 text-center">{t('albumGallery.empty')}</Typography>}
             <CardGrid>

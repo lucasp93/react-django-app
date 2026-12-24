@@ -9,7 +9,8 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
 import PhotoGalleryItem from '../components/PhotoGalleryItem';
 import { Photo } from '../interfaces/Interfaces';
-import { MAX_FEATURED_PHOTOS, SWIPER_ARROWS_CLASS } from '../constants/app.constant';
+import { SWIPER_ARROWS_CLASS } from '../constants/app.constant';
+import { getSettings } from '../settings/settingsStore';
 
 /** Carousel with the latest featured photos, each linking to its album. */
 function PhotoGallery() {
@@ -26,7 +27,7 @@ function PhotoGallery() {
             })
             .then((data: Photo[]) => {
                 // The API returns the oldest first.
-                if (!stale) setPhotos(data.slice(-MAX_FEATURED_PHOTOS).reverse());
+                if (!stale) setPhotos(data.slice(-getSettings().max_featured_photos).reverse());
             })
             .catch(() => {
                 if (!stale) setError(i18n.t('photoGallery.loadError'));

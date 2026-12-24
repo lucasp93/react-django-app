@@ -7,6 +7,7 @@ from rest_framework.authtoken.models import Token
 from rest_framework.exceptions import Throttled
 from rest_framework.validators import UniqueValidator
 
+from ..app_settings.models import AppSettings
 from ..users.lockout import clear, locked_message, seconds_locked
 from ..users.models import User
 
@@ -46,10 +47,7 @@ def _check_password(password, data, instance=None):
 class UserSerializer(serializers.ModelSerializer):
     """Admin-facing user management: the only serializer that can set a role."""
 
-    role = serializers.ChoiceField(
-        choices=User.ROLE_CHOICES,
-        error_messages={"invalid_choice": "Invalid role. Must be one of: admin, editor, user"}
-    )
+    role = serializers.CharField(help_text="A role of the settings, such as `user`.")
     email = _unique_email_field()
     password = serializers.CharField(write_only=True, required=False, trim_whitespace=False)
 
@@ -57,6 +55,12 @@ class UserSerializer(serializers.ModelSerializer):
         model = User
         fields = ["id", "username", "role", "email", "first_name", "last_name", "phone", "password", "date_joined", "updated_at", "last_login"]
         read_only_fields = ["id", "date_joined", "updated_at", "last_login"]
+
+    def validate_role(self, value):
+        roles = AppSettings.load().values_of("roles")
+        if value not in roles:
+            raise serializers.ValidationError(f"Invalid role. Must be one of: {', '.join(roles)}")
+        return value
 
     def validate_email(self, value):
         return value.lower()

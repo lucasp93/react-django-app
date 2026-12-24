@@ -43,7 +43,9 @@
     "myOrders": "My orders",
     "favorites": "Favorites",
     "discounts": "Discounts",
-    "announcements": "Announcements"
+    "announcements": "Announcements",
+    "featured": "Featured",
+    "settings": "Settings"
   },
   "languageSelector": {
     "changeLanguage": "Change language",
@@ -238,11 +240,15 @@
     "viewAlbum": "View the album of {{name}}",
     "maximize": "Maximize {{name}}",
     "addToCart": "Add {{name}} to cart",
-    "favorite": "Favorite {{name}}"
+    "favorite": "Favorite {{name}}",
+    "cover": "Cover of the album: {{name}}",
+    "isCover": "Album cover",
+    "setCover": "Set as album cover"
   },
   "photoGrid": {
     "loadError": "Could not load the photos.",
-    "favoritesError": "Could not update your favorites."
+    "favoritesError": "Could not update your favorites.",
+    "coverError": "Could not change the album cover."
   },
   "ordersTable": {
     "order": "Order",
@@ -305,7 +311,8 @@
       "admin": "Admin",
       "editor": "Editor",
       "user": "User"
-    }
+    },
+    "cover": "Cover"
   },
   "imageField": {
     "fromUrl": "Add URL",
@@ -331,7 +338,8 @@
     "deleteRow": "Delete {{noun}} {{id}}",
     "deleteConfirm": "Are you sure you want to delete this {{noun}}?",
     "deleteError": "Could not delete this {{noun}}.",
-    "loadError": "Could not load the {{noun}} list."
+    "loadError": "Could not load the {{noun}} list.",
+    "updateError": "Could not update the {{noun}}."
   },
   "adminUsersPage": {
     "title": "Users",
@@ -513,5 +521,57 @@
     "clear": "Clear",
     "codeExpires": "valid until {{date}}",
     "codeNeverExpires": "no expiration"
+  },
+  "adminFeaturedPage": {
+    "title": "Featured photos",
+    "summary": "Featured: {{selected}}. The home page carousel shows up to {{max}}, the most recently added first.",
+    "toggle": "Featured: {{name}}",
+    "empty": "There are no photos of this type yet.",
+    "types": "Album types",
+    "loadError": "Could not load the photos.",
+    "saveError": "Could not save the change.",
+    "photoCount_one": "{{count}} photo",
+    "photoCount_other": "{{count}} photos"
+  },
+  "adminSettingsPage": {
+    "title": "Settings",
+    "sections": "Sections of the settings",
+    "tabs": {
+      "orders": "Orders",
+      "albums": "Albums",
+      "users": "Users",
+      "contact": "Contact"
+    },
+    "fields": {
+      "max_quantity": "Maximum quantity of a photo in an order",
+      "max_new_codes": "Maximum discount codes created at once",
+      "currency_symbol": "Currency symbol",
+      "order_statuses": "Order statuses",
+      "max_featured_photos": "Maximum photos in the home carousel",
+      "album_types": "Album types",
+      "roles": "Roles",
+      "about_me_photo_url": "About Me photo (URL)",
+      "contact_phone": "Phone",
+      "contact_email": "Public email",
+      "contact_address": "Address",
+      "instagram_url": "Instagram (URL)",
+      "twitter_url": "Twitter (URL)",
+      "linkedin_url": "LinkedIn (URL)"
+    },
+    "statusesHelp": "Only the colors can change: sales and statistics depend on these statuses.",
+    "albumTypesHelp": "They appear in the Portfolio menu and in the album and contact forms. A type with albums cannot be removed.",
+    "rolesHelp": "Only the admin role gives access to the admin pages. A role with users cannot be removed.",
+    "value": "Identifier",
+    "name": "Name ({{language}})",
+    "add": "Add",
+    "remove": "Remove {{name}}",
+    "saved": "Settings saved.",
+    "saveError": "Could not save the settings.",
+    "loadError": "Could not load the settings.",
+    "social": "Social media",
+    "socialHelp": "Links of the footer and the chatbot. Leave one empty to hide it.",
+    "inUse_one": "In use by {{count}}",
+    "inUse_other": "In use by {{count}}",
+    "removeConfirm": "Remove \"{{name}}\"? This is saved at once."
   }
 }

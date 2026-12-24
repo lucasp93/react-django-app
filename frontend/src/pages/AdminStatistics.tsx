@@ -12,8 +12,9 @@ import { PieChart } from '@mui/x-charts/PieChart';
 import { apiFetch, errorMessage } from '../auth/api';
 import { formatPrice } from '../cart/CartContext';
 import { orderStatuses } from '../components/orderStatus';
+import { getSettings } from '../settings/settingsStore';
 import { OrderStatus, PeriodFilterProps, Statistics, StatisticsPeriod, TimelineChartProps, TimelinePoint } from '../interfaces/Interfaces';
-import { COMPACT_NUMBER_FORMAT, CURRENCY_SYMBOL, ORDER_STATUSES, STATS_CHART_HEIGHT, STATS_LINE_COLOR, STATS_MAX_SOLD } from '../constants/app.constant';
+import { COMPACT_NUMBER_FORMAT, STATS_CHART_HEIGHT, STATS_LINE_COLOR, STATS_MAX_SOLD } from '../constants/app.constant';
 
 /** Without a time, the date would be read as UTC and could be the day before. */
 const parseDate = (date: string) => new Date(`${date}T00:00`);
@@ -22,7 +23,7 @@ const formatDate = (date: string, options: Intl.DateTimeFormatOptions, language 
     parseDate(date).toLocaleDateString(language, options);
 
 const countOrders = (statuses: Record<OrderStatus, number>) =>
-    ORDER_STATUSES.reduce((sum, { value }) => sum + statuses[value], 0);
+    getSettings().order_statuses.reduce((sum, { value }) => sum + statuses[value], 0);
 
 function Panel({ title, className = '', children }: { title: string; className?: string; children: ReactNode }) {
     return (
@@ -179,7 +180,7 @@ function StatisticsContent({ statistics, period }: { statistics: Statistics; per
                         dates={dates}
                         values={valuesOf((point) => Number(point.sales))}
                         formatValue={formatPrice}
-                        formatTick={(value) => `${CURRENCY_SYMBOL}${COMPACT_NUMBER_FORMAT.format(value)}`}
+                        formatTick={(value) => `${getSettings().currency_symbol}${COMPACT_NUMBER_FORMAT.format(value)}`}
                     />
                 </Panel>
                 <Panel title={t('adminStatisticsPage.topPhotos')}><TopPhotos photos={top_photos} /></Panel>

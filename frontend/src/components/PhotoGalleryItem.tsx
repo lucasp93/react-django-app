@@ -7,11 +7,13 @@ import { IconButton } from '@mui/material';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import ShoppingBagIcon from '@mui/icons-material/ShoppingBagOutlined';
+import StarIcon from '@mui/icons-material/Star';
+import StarOutlinedIcon from '@mui/icons-material/StarOutlined';
 import { PhotoGalleryItemProps } from '../interfaces/Interfaces';
 import { PHOTO_COVER_CLASS } from '../constants/app.constant';
 
 function PhotoGalleryItem({
-    imageUrl, name, portrait = false, albumPath, onMaximize, favorite, onAddToCart, author,
+    imageUrl, name, portrait = false, albumPath, onMaximize, favorite, onAddToCart, cover, author,
 }: PhotoGalleryItemProps) {
     const { t } = useTranslation();
     return (
@@ -40,6 +42,18 @@ function PhotoGalleryItem({
             {onMaximize && <button type="button" onClick={onMaximize} aria-label={t('photoGalleryItem.maximize', { name })} className={`${PHOTO_COVER_CLASS} cursor-zoom-in`} />}
 
             <div className="absolute top-2 right-2 flex gap-2">
+                {cover && (
+                    <IconButton
+                        aria-label={t('photoGalleryItem.cover', { name })}
+                        title={t(cover.active ? 'photoGalleryItem.isCover' : 'photoGalleryItem.setCover')}
+                        aria-pressed={cover.active}
+                        disabled={cover.disabled}
+                        onClick={cover.onToggle}
+                        className={`bg-black/45 hover:bg-black/65 ${cover.active ? 'text-amber-400' : 'text-white'}`}
+                    >
+                        {cover.active ? <StarIcon /> : <StarOutlinedIcon />}
+                    </IconButton>
+                )}
                 {onAddToCart && (
                     <IconButton aria-label={t('photoGalleryItem.addToCart', { name })} onClick={onAddToCart} className="bg-black/45 text-white hover:bg-black/65">
                         <ShoppingBagIcon />

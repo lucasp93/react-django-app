@@ -59,6 +59,7 @@ beforeEach(() => {
         'GET /api/orders/mine/': [],
         'GET /api/users/': [],
         'GET /api/photos/': [],
+        'GET /api/settings/usage/': { album_types: {}, roles: {} },
         'GET /api/orders/?number=&first_name=&last_name=&email=': [],
         [`GET /api/orders/stats/?${new URLSearchParams({ tz: TIME_ZONE })}`]: EMPTY_STATS,
     });
@@ -112,10 +113,12 @@ describe('admin pages', () => {
         ['/admin/users', 'Users'],
         ['/admin/albums', 'Albums'],
         ['/admin/photos', 'Photos'],
+        ['/admin/featured', 'Featured photos'],
         ['/admin/orders', 'Orders'],
         ['/admin/discounts', 'Discount codes'],
         ['/admin/announcements', 'Announcements'],
         ['/admin/statistics', 'Statistics'],
+        ['/admin/settings', 'Settings'],
         ['/albums/new', 'New album'],
         ['/albums/1/photos/new', 'New photo'],
     ];

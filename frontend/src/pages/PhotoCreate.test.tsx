@@ -43,6 +43,7 @@ it('creates the photo and goes back to the album', async () => {
         url: 'https://example.com/lake.jpg',
         album: '1',
         featured: true,
+        cover: false,
     });
 });
 

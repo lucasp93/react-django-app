@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { deferred, mockApi, networkError, reply, requests } from '../../test/api';
 import { SIZES, makeCartItem, makePhoto } from '../../test/fixtures';
 import CartProvider from './CartProvider';
+import { DEFAULT_SETTINGS, setSettings } from '../settings/settingsStore';
 import { useCart } from './CartContext';
 import type { CartItem } from '../interfaces/Interfaces';
 
@@ -186,7 +187,6 @@ describe('browser storage', () => {
         ['a quantity as text', { ...makeCartItem(), quantity: '2' }],
         ['a quantity of 0', { ...makeCartItem(), quantity: 0 }],
         ['half a photo', { ...makeCartItem(), quantity: 1.5 }],
-        ['a quantity over the limit', { ...makeCartItem(), quantity: 100 }],
     ])('drops %s and keeps the good items', async (_, damaged) => {
         const good = makeCartItem({ photoId: 11 });
         localStorage.setItem('cart', JSON.stringify([damaged, good]));
@@ -202,4 +202,10 @@ it('keeps the two orientations of a photo and size apart', async () => {
     act(() => result.current.addPhoto(makePhoto(), '4x6', 'landscape'));
     act(() => result.current.addPhoto(makePhoto(), '4x6', 'landscape'));
     expect(result.current.items.map(({ orientation, quantity }) => [orientation, quantity])).toEqual([['portrait', 1], ['landscape', 2]]);
+});
+
+it('lowers a stored quantity to the maximum of the settings, keeping the photo', async () => {
+    setSettings({ ...DEFAULT_SETTINGS, max_quantity: 5 });
+    const { result } = await renderCart([makeCartItem({ quantity: 100 })]);
+    expect(result.current.items[0].quantity).toBe(5);
 });

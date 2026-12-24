@@ -156,3 +156,40 @@ it('asks for the size and adds the photo to the cart', async () => {
     expect(cart.addPhoto).toHaveBeenCalledWith(makePhoto(), '4x6', 'portrait');
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 });
+
+describe('album cover', () => {
+    const star = (name: string) => screen.findByRole('button', { name: `Cover of the album: ${name}` });
+    const covers = () => mockApi({ [LIST]: [makePhoto({ cover: true }), makePhoto({ id: 11, name: 'Forest' })] });
+
+    it('is only offered where it can be chosen', async () => {
+        renderGrid();
+        await heart();
+        expect(screen.queryByRole('button', { name: /Cover of the album/ })).not.toBeInTheDocument();
+    });
+
+    it('moves the star to the chosen photo', async () => {
+        covers();
+        mockApi({ 'PATCH /api/photos/11/': {} });
+        const { user } = renderGrid({ user: MEMBER }, { canSetCover: true });
+        await user.click(await star('Forest'));
+        await waitFor(async () => expect(await star('Forest')).toHaveAttribute('aria-pressed', 'true'));
+        expect(await star('Beach')).toHaveAttribute('aria-pressed', 'false');
+        expect(lastRequest('PATCH').body).toEqual({ cover: true });
+    });
+
+    it('does nothing on the current cover', async () => {
+        covers();
+        const { user } = renderGrid({ user: MEMBER }, { canSetCover: true });
+        await user.click(await star('Beach'));
+        expect(requests('PATCH')).toHaveLength(0);
+    });
+
+    it('stays as it was when it cannot be saved', async () => {
+        covers();
+        mockApi({ 'PATCH /api/photos/11/': reply(500) });
+        const { user } = renderGrid({ user: MEMBER }, { canSetCover: true });
+        await user.click(await star('Forest'));
+        expect(await screen.findByRole('alert')).toHaveTextContent('Could not change the album cover.');
+        expect(await star('Beach')).toHaveAttribute('aria-pressed', 'true');
+    });
+});

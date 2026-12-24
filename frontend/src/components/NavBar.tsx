@@ -16,6 +16,7 @@ import { useAuth } from '../auth/AuthContext';
 import CartButton from '../cart/CartButton';
 import LanguageSelector from './LanguageSelector';
 import { NavPage } from '../interfaces/Interfaces';
+import { optionLabel, useSettings } from '../settings/settingsStore';
 import { ADMIN_MENU_OPTIONS, CLIENT_MENU_OPTIONS, LOGIN_OPTION, LOGOUT_OPTION, NAV_MENU_CLOSE_DELAY_MS, NAV_PAGES } from '../constants/app.constant';
 
 const NavMenu = ({ page }: { page: NavPage }) => {
@@ -76,7 +77,7 @@ const NavMenu = ({ page }: { page: NavPage }) => {
                             key={item.label}
                             onClick={() => handleNavigate(item.path)}
                         >
-                            {t(item.label)}
+                            {item.text ?? t(item.label)}
                         </MenuItem>
                     ))}
                 </Menu>
@@ -93,6 +94,12 @@ function NavBar() {
     const location = useLocation();
     const loggingOut = React.useRef(false);
     const { t } = useTranslation();
+
+    // The portfolio lists the album types of the settings.
+    const { album_types: types } = useSettings();
+    const pages: NavPage[] = NAV_PAGES.map((page) => (page.path === '/portfolio'
+        ? { ...page, items: types.map(({ value }) => ({ label: value, text: optionLabel(types, value), path: `/portfolio/${value}` })) }
+        : page));
 
     // Log out once home is shown: on a private page, the route guard would go to the login instead.
     React.useEffect(() => {
@@ -130,16 +137,16 @@ function NavBar() {
                         <IconButton size="large" aria-label={t('navBar.openMenu')} onClick={handleOpenNavMenu} color="inherit"><MenuIcon /></IconButton>
                         <Menu anchorEl={anchorElNav} open={Boolean(anchorElNav)} onClose={handleCloseNavMenu} className="md:hidden">
                             {/* No hover submenus on phones: list their items directly. */}
-                            {NAV_PAGES.flatMap((page) => page.items ?? [page]).map((page) => (
+                            {pages.flatMap<NavPage>((page) => page.items ?? [page]).map((page) => (
                                 <MenuItem key={page.label} onClick={() => { handleCloseNavMenu(); navigate(page.path); }}>
-                                    {t(page.label)}
+                                    {page.text ?? t(page.label)}
                                 </MenuItem>
                             ))}
                         </Menu>
                     </div>
 
                     <div className="hidden grow md:flex">
-                        {NAV_PAGES.map((page) => (
+                        {pages.map((page) => (
                             <NavMenu key={page.label} page={page} />
                         ))}
                     </div>

@@ -36,7 +36,6 @@ def test_accepts_every_event(event):
         ("author", ""),
         ("author", "x" * 101),
         ("event", ""),
-        ("event", "funeral"),
     ],
 )
 def test_rejects_invalid_fields(field, value):

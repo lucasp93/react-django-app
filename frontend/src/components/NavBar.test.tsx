@@ -117,7 +117,7 @@ describe('user menu', () => {
         ['a visitor', null, ['Login']],
         ['a user', MEMBER, ['My orders', 'Favorites', 'Logout']],
         ['an editor', EDITOR, ['My orders', 'Favorites', 'Logout']],
-        ['an admin', ADMIN, ['Users', 'Albums', 'Photos', 'Orders', 'Discounts', 'Announcements', 'Statistics', 'Logout']],
+        ['an admin', ADMIN, ['Users', 'Albums', 'Photos', 'Featured', 'Orders', 'Discounts', 'Announcements', 'Statistics', 'Settings', 'Logout']],
     ])('shows %s their options', async (_, account, options) => {
         const { menu } = await openUserMenu({ user: account });
         expect(menu.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(options);
@@ -130,10 +130,12 @@ describe('user menu', () => {
         ['Users', ADMIN, '/admin/users'],
         ['Albums', ADMIN, '/admin/albums'],
         ['Photos', ADMIN, '/admin/photos'],
+        ['Featured', ADMIN, '/admin/featured'],
         ['Orders', ADMIN, '/admin/orders'],
         ['Discounts', ADMIN, '/admin/discounts'],
         ['Announcements', ADMIN, '/admin/announcements'],
         ['Statistics', ADMIN, '/admin/statistics'],
+        ['Settings', ADMIN, '/admin/settings'],
     ])('%s navigates (%#)', async (option, account, path) => {
         const { user, menu, location } = await openUserMenu({ user: account });
         await user.click(menu.getByRole('menuitem', { name: option }));

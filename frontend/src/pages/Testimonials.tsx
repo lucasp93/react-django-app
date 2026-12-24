@@ -9,13 +9,14 @@ import { Keyboard, Navigation, Pagination } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
+import { albumTypeLabel, getSettings } from '../settings/settingsStore';
 import { Album, Photo, TestimonialCover, TestimonialReview } from '../interfaces/Interfaces';
-import { EVENTS, SWIPER_ARROWS_CLASS, TESTIMONIALS_RATING } from '../constants/app.constant';
+import { SWIPER_ARROWS_CLASS, TESTIMONIALS_RATING } from '../constants/app.constant';
 
-/** The featured photo of an album, or else its first one. */
+/** The cover of an album, or else its first photo. */
 function coverOf(album: Album, photos: Photo[]): Photo | undefined {
     const own = photos.filter((photo) => String(photo.album) === String(album.id));
-    return own.find((photo) => photo.featured) ?? own[0];
+    return own.find((photo) => photo.cover) ?? own[0];
 }
 
 /**
@@ -28,7 +29,7 @@ function pickCovers(albums: Album[], photos: Photo[], count: number): Testimonia
         return photo ? [{ album, photo }] : [];
     });
     const chosen: TestimonialCover[] = [];
-    for (const event of EVENTS) {
+    for (const { value: event } of getSettings().album_types) {
         const first = candidates.find((candidate) => candidate.album.event === event);
         if (first) chosen.push(first);
     }
@@ -94,7 +95,7 @@ function Testimonials() {
                                     <Typography component="figcaption" variant="body2" className="text-white/80">
                                         <span className="font-medium text-white">{client}</span>
                                         {/* The kind of session of the album the photo is from. */}
-                                        {cover && <> · {t(`events.${cover.album.event}`, { defaultValue: cover.album.event })}</>}
+                                        {cover && <> · {albumTypeLabel(cover.album.event)}</>}
                                     </Typography>
                                 </div>
                             </figure>

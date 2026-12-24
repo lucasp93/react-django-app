@@ -1,15 +1,51 @@
 from django.db.models import Exists, OuterRef
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.response import Response
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
+from ..schema import ADMIN_ERRORS, NO_CONTENT, NOT_FOUND, OPTIONAL_TOKEN, NOT_LOGGED_IN, invalid
 from ..users.permissions import IsAdminRoleOrReadOnly
 from ..photos.models import Photo
 from ..photos.serializers import PhotoFilterSerializer, PhotoSerializer
 
+@extend_schema_view(
+    list=extend_schema(
+        summary="List photos",
+        description="Returns the photos of all albums. Filter by `album_id` to show one album, or by `featured` to get the highlighted ones. No account is needed; with a token, `is_favorite` tells which ones you marked.",
+        auth=OPTIONAL_TOKEN,
+        parameters=[PhotoFilterSerializer],
+        responses={200: PhotoSerializer(many=True), 400: invalid("Invalid filter.")},
+    ),
+    retrieve=extend_schema(
+        summary="Get a photo",
+        description="Returns one photo with its image URL and album. No account is needed; with a token, `is_favorite` tells whether you marked it.",
+        auth=OPTIONAL_TOKEN, responses={200: PhotoSerializer, 404: NOT_FOUND}
+    ),
+    create=extend_schema(
+        summary="Create a photo (admin)",
+        description="Adds a photo to an album. The image is not uploaded: send the `url` where it is hosted. The name must not be used by another photo. The first photo of an album becomes its cover; `cover: true` makes this one the cover instead.",
+        responses={201: PhotoSerializer, 400: invalid(), **ADMIN_ERRORS}
+    ),
+    update=extend_schema(
+        summary="Replace a photo (admin)",
+        description="Updates a photo with all its data: `name`, `author`, `url` and `album` are required. To send only what changes, use PATCH. The current cover of an album cannot be unset: set `cover` on another photo.",
+        responses={200: PhotoSerializer, 400: invalid(), 404: NOT_FOUND, **ADMIN_ERRORS},
+    ),
+    partial_update=extend_schema(
+        summary="Change a photo (admin)",
+        description="Updates only the fields that are sent, for example `featured` to add it to the home page carousel, `cover` to make it the picture of its album, or `album` to move it.",
+        responses={200: PhotoSerializer, 400: invalid(), 404: NOT_FOUND, **ADMIN_ERRORS},
+    ),
+    destroy=extend_schema(
+        summary="Delete a photo (admin)",
+        description="Permanently deletes the photo and removes it from the users' favorites. If it was the cover, the oldest photo left in the album takes its place. Orders already placed keep their copy of its name, image and price.",
+        responses={204: NO_CONTENT, 404: NOT_FOUND, **ADMIN_ERRORS}
+    ),
+)
 class PhotoViewSet(viewsets.ModelViewSet):
     """
-    Photo standard actions
+    Anyone can see the photos, and users can mark favorites; only admins can create, change and delete them.
     """
 
     permission_classes = [IsAdminRoleOrReadOnly]
@@ -35,6 +71,12 @@ class PhotoViewSet(viewsets.ModelViewSet):
             queryset = queryset.filter(featured=featured)
         return queryset
 
+    @extend_schema(
+        summary="List my favorite photos",
+        description="Returns only the photos that the logged-in user marked as favorite. Accepts the same filters as the list of photos.",
+        parameters=[PhotoFilterSerializer],
+        responses={200: PhotoSerializer(many=True), 400: invalid("Invalid filter."), 401: NOT_LOGGED_IN},
+    )
     @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated])
     def favorites(self, request):
         """
@@ -43,6 +85,20 @@ class PhotoViewSet(viewsets.ModelViewSet):
         photos = self.get_queryset().filter(is_favorite=True)
         return Response(self.get_serializer(photos, many=True).data)
 
+    @extend_schema(
+        methods=["PUT"],
+        summary="Add a photo to my favorites",
+        description="Marks the photo as a favorite of the logged-in user. Repeating it changes nothing. No body is needed.",
+        request=None,
+        responses={204: NO_CONTENT, 401: NOT_LOGGED_IN, 404: NOT_FOUND},
+    )
+    @extend_schema(
+        methods=["DELETE"],
+        summary="Remove a photo from my favorites",
+        description="Unmarks the photo for the logged-in user. The photo itself is not deleted.",
+        request=None,
+        responses={204: NO_CONTENT, 401: NOT_LOGGED_IN, 404: NOT_FOUND},
+    )
     @action(detail=True, methods=['put', 'delete'], permission_classes=[IsAuthenticated])
     def favorite(self, request, pk=None):
         """

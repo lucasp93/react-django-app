@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from ..albums.models import Album
+from ..app_settings.models import AppSettings
 
 class AlbumSerializer(serializers.ModelSerializer):
     class Meta:
@@ -7,11 +8,10 @@ class AlbumSerializer(serializers.ModelSerializer):
         fields = ["id", "name", "event", "author", "created_at", "updated_at"]
         read_only_fields = ["id", "created_at", "updated_at"]
 
-    def validate(self, data):
-        valid_album = [choice[0] for choice in Album.EVENT_CHOICES]
-        if 'album' in data and data['album'] not in valid_album:
-            raise serializers.ValidationError({"album": f"Invalid album. Must be one of: {', '.join(valid_album)}"})
-        return data
+    def validate_event(self, value):
+        if value not in AppSettings.load().values_of("album_types"):
+            raise serializers.ValidationError(f'"{value}" is not a valid choice.', code="invalid_choice")
+        return value
 
 
 class AlbumFilterSerializer(serializers.Serializer):

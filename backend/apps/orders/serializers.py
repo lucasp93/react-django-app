@@ -3,6 +3,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from django.db import transaction
 from rest_framework import serializers
 
+from ..app_settings.models import AppSettings
 from ..discounts.models import DiscountCode
 from ..discounts.serializers import INVALID_CODE
 from ..photos.models import Photo
@@ -56,7 +57,13 @@ class NewOrderItemSerializer(serializers.Serializer):
     size = serializers.ChoiceField(choices=list(PHOTO_PRICES))
     # Optional: carts saved before it was asked do not have it.
     orientation = serializers.ChoiceField(choices=OrderItem.Orientation.choices, required=False)
-    quantity = serializers.IntegerField(min_value=1, max_value=99)
+    quantity = serializers.IntegerField(min_value=1)
+
+    def validate_quantity(self, value):
+        limit = AppSettings.load().max_quantity
+        if value > limit:
+            raise serializers.ValidationError(f"Ensure this value is less than or equal to {limit}.")
+        return value
 
 
 class NewOrderSerializer(serializers.ModelSerializer):

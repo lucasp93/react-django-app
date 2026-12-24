@@ -21,8 +21,9 @@ import { DataGrid, GridColDef, useGridApiRef } from '@mui/x-data-grid';
 import { dataGridLocaleText } from '../admin/dataGridLocale';
 import SendCodesDialog from '../admin/SendCodesDialog';
 import { apiFetch, errorMessage } from '../auth/api';
-import { DISCOUNT_STATUSES, MAX_NEW_CODES, NO_DISCOUNT_FILTERS } from '../constants/app.constant';
+import { DISCOUNT_STATUSES, NO_DISCOUNT_FILTERS } from '../constants/app.constant';
 import { DiscountCode, DiscountStatus, SendCodesResult } from '../interfaces/Interfaces';
+import { useSettings } from '../settings/settingsStore';
 import { todayUtc } from '../admin/dates';
 
 const URL = '/api/discount-codes/';
@@ -43,6 +44,7 @@ function StatusLabel({ status }: { status: DiscountStatus }) {
 /** Admin page of the discount codes: make them at random, email them to users, filter them, change or delete them, and download the list. */
 function AdminDiscounts() {
     const { t, i18n } = useTranslation();
+    const { max_new_codes: maxNewCodes } = useSettings();
     const apiRef = useGridApiRef();
     const [codes, setCodes] = useState<DiscountCode[]>([]);
     const [filters, setFilters] = useState(NO_DISCOUNT_FILTERS);
@@ -179,7 +181,7 @@ function AdminDiscounts() {
                 <form onSubmit={create} aria-label={t('adminDiscountsPage.createTitle')} className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(4,1fr)_auto]">
                     <TextField name="percentage" label={t('adminDiscountsPage.percentage')} type="number" size="small" required defaultValue={10} slotProps={{ htmlInput: { min: 1, max: 100 } }} />
                     <TextField name="max_uses" label={t('adminDiscountsPage.uses')} helperText={t('adminDiscountsPage.usesHelp')} type="number" size="small" required defaultValue={1} slotProps={{ htmlInput: { min: 1, max: 100000 } }} />
-                    <TextField name="quantity" label={t('adminDiscountsPage.quantity')} type="number" size="small" required defaultValue={1} slotProps={{ htmlInput: { min: 1, max: MAX_NEW_CODES } }} />
+                    <TextField name="quantity" label={t('adminDiscountsPage.quantity')} type="number" size="small" required defaultValue={1} slotProps={{ htmlInput: { min: 1, max: maxNewCodes } }} />
                     <TextField name="expires_on" label={t('adminDiscountsPage.expiresOn')} helperText={t('adminDiscountsPage.expiresHelp')} type="date" size="small" slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: todayUtc() } }} />
                     <Button type="submit" variant="contained" disabled={creating}>
                         {creating ? t('adminDiscountsPage.generating') : t('adminDiscountsPage.generate')}

@@ -1,8 +1,8 @@
 import { createContext, useContext } from 'react';
 import { CartContextValue } from '../interfaces/Interfaces';
-import { CURRENCY_SYMBOL } from '../constants/app.constant';
+import { getSettings } from '../settings/settingsStore';
 
-export const formatPrice = (amount: number) => `${CURRENCY_SYMBOL}${amount.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export const formatPrice = (amount: number) => `${getSettings().currency_symbol}${amount.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 export const formatSize = (size: string) => `${size.replace('x', ' × ')} in`;
 
 export const CartContext = createContext<CartContextValue | null>(null);

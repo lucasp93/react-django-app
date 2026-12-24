@@ -1,5 +1,4 @@
 import pytest
-from rest_framework.exceptions import ValidationError
 
 from apps.albums.serializers import AlbumSerializer
 
@@ -77,8 +76,3 @@ def test_ignores_read_only_fields():
     assert album.pk != 999
     assert album.created_at.year != 2001
     assert album.updated_at.year != 2001
-
-
-def test_validate_rejects_an_unknown_album_type():
-    with pytest.raises(ValidationError, match="Invalid album"):
-        AlbumSerializer().validate({"album": "funeral"})

@@ -16,13 +16,18 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 
+from apps.users import schema as users_schema  # noqa: F401  Registers the token scheme.
 from apps.users.forms import AdminLoginForm
 
 admin.site.login_form = AdminLoginForm
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
+    path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
+    path('api/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),
     path('api/', include('apps.users.urls')),
     path('api/', include('apps.urls')),
     path('api/', include('apps.albums.urls')),
@@ -31,4 +36,5 @@ urlpatterns = [
     path('api/', include('apps.orders.urls')),
     path('api/', include('apps.chat.urls')),
     path('api/', include('apps.discounts.urls')),
+    path('api/', include('apps.app_settings.urls')),
 ]

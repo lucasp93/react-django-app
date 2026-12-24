@@ -1,11 +1,11 @@
 from django.utils import timezone
 from rest_framework import serializers
 
+from ..app_settings.models import AppSettings
 from ..orders.models import Order
 from ..users.models import User
 from .models import Announcement, DiscountCode, normalize_code
 
-MAX_NEW_CODES = 50
 INVALID_CODE = "This code is not valid."
 MAX_EMAIL_MESSAGE_LENGTH = 2000
 
@@ -37,7 +37,7 @@ class DiscountCodeSerializer(serializers.ModelSerializer):
     max_uses = serializers.IntegerField(min_value=1, max_value=100000)
     uses_left = serializers.IntegerField(min_value=0, max_value=100000, required=False)
     # Only when creating: how many codes to make, all with the same percentage and uses.
-    quantity = serializers.IntegerField(min_value=1, max_value=MAX_NEW_CODES, write_only=True, required=False)
+    quantity = serializers.IntegerField(min_value=1, write_only=True, required=False)
 
     class Meta:
         model = DiscountCode
@@ -51,6 +51,12 @@ class DiscountCodeSerializer(serializers.ModelSerializer):
         """Such as ORD-12."""
         order_id = getattr(code, "order_id", None)
         return f"{Order.NUMBER_PREFIX}{order_id}" if order_id else None
+
+    def validate_quantity(self, value):
+        limit = AppSettings.load().max_new_codes
+        if value > limit:
+            raise serializers.ValidationError(f"Ensure this value is less than or equal to {limit}.")
+        return value
 
     def validate_expires_on(self, value):
         return _not_past(value) if value else value

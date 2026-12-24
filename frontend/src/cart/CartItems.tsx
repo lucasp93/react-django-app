@@ -7,12 +7,13 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined';
 import RemoveIcon from '@mui/icons-material/Remove';
 import { formatPrice, useCart } from './CartContext';
 import { formatPrint } from './formatPrint';
-import { MAX_QUANTITY } from '../constants/app.constant';
+import { useSettings } from '../settings/settingsStore';
 
 /** The photos in the cart. Shared by the drawer and the checkout page. */
 export function CartItems() {
     const { t } = useTranslation();
     const { items, prices, pricesError, setQuantity } = useCart();
+    const { max_quantity: maxQuantity } = useSettings();
 
     if (items.length === 0) {
         return <Typography className="py-8 text-center text-gray-600">{t('cartItems.empty')}</Typography>;
@@ -55,7 +56,7 @@ export function CartItems() {
                                         <IconButton
                                             size="small"
                                             aria-label={t('cartItems.increase', { item: label })}
-                                            disabled={item.quantity >= MAX_QUANTITY}
+                                            disabled={item.quantity >= maxQuantity}
                                             onClick={() => setQuantity(item, item.quantity + 1)}
                                         >
                                             <AddIcon fontSize="small" />

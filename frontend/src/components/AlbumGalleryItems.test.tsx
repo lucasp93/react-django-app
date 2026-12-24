@@ -17,13 +17,13 @@ it('shows the album and links to it', async () => {
     expect(location.path).toBe('/albums/1');
 });
 
-it('prefers a featured photo as the cover', async () => {
-    mockApi({ [URL]: [makePhoto({ url: 'https://x.io/first.jpg' }), makePhoto({ featured: true, url: 'https://x.io/featured.jpg' })] });
+it('shows the photo chosen as cover', async () => {
+    mockApi({ [URL]: [makePhoto({ url: 'https://x.io/first.jpg' }), makePhoto({ cover: true, url: 'https://x.io/cover.jpg' })] });
     renderCard();
-    expect(await screen.findByRole('img', { name: 'Summer' })).toHaveAttribute('src', 'https://x.io/featured.jpg');
+    expect(await screen.findByRole('img', { name: 'Summer' })).toHaveAttribute('src', 'https://x.io/cover.jpg');
 });
 
-it('uses the first photo when none is featured', async () => {
+it('uses the first photo when none is the cover', async () => {
     mockApi({ [URL]: [makePhoto({ url: 'https://x.io/first.jpg' }), makePhoto({ url: 'https://x.io/second.jpg' })] });
     renderCard();
     expect(await screen.findByRole('img', { name: 'Summer' })).toHaveAttribute('src', 'https://x.io/first.jpg');
@@ -42,7 +42,7 @@ it.each([
 });
 
 it('zooms the cover in on hover, like the photos of an album', async () => {
-    mockApi({ 'GET /api/photos/?album_id=1': [makePhoto({ featured: true })] });
+    mockApi({ 'GET /api/photos/?album_id=1': [makePhoto({ cover: true })] });
     renderApp(<AlbumGalleryItems album={makeAlbum()} />);
     const cover = await screen.findByRole('img', { name: 'Summer' });
     expect(cover).toHaveClass('transition-transform', 'group-hover:scale-105');

@@ -2,7 +2,8 @@ import { ReactNode, useEffect, useMemo, useState } from 'react';
 import i18n from '../i18n';
 import { CartContext } from './CartContext';
 import { CartContextValue, CartItem } from '../interfaces/Interfaces';
-import { CART_STORAGE_KEY, MAX_QUANTITY } from '../constants/app.constant';
+import { CART_STORAGE_KEY } from '../constants/app.constant';
+import { getSettings } from '../settings/settingsStore';
 
 /** The browser storage can be damaged, edited or left by an older version of the app. */
 function isCartItem(value: unknown): value is CartItem {
@@ -13,15 +14,15 @@ function isCartItem(value: unknown): value is CartItem {
         [name, url, size].every((text) => typeof text === 'string') &&
         [undefined, 'portrait', 'landscape'].includes(orientation as string | undefined) &&
         Number.isInteger(quantity) &&
-        Number(quantity) >= 1 &&
-        Number(quantity) <= MAX_QUANTITY
+        Number(quantity) >= 1
     );
 }
 
 function loadItems(): CartItem[] {
     try {
         const items: unknown = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) ?? '[]');
-        return Array.isArray(items) ? items.filter(isCartItem) : [];
+        const max = getSettings().max_quantity;
+        return Array.isArray(items) ? items.filter(isCartItem).map((item) => ({ ...item, quantity: Math.min(item.quantity, max) })) : [];
     } catch {
         return [];
     }
@@ -69,14 +70,14 @@ function CartProvider({ children }: { children: ReactNode }) {
                 setItems((current) =>
                     current.some((item) => isSame(item, added))
                         ? current.map((item) =>
-                            isSame(item, added) ? { ...item, quantity: Math.min(item.quantity + 1, MAX_QUANTITY) } : item)
+                            isSame(item, added) ? { ...item, quantity: Math.min(item.quantity + 1, getSettings().max_quantity) } : item)
                         : [...current, added],
                 );
             },
             setQuantity: (target, quantity) =>
                 setItems((current) =>
                     current
-                        .map((item) => (isSame(item, target) ? { ...item, quantity: Math.min(quantity, MAX_QUANTITY) } : item))
+                        .map((item) => (isSame(item, target) ? { ...item, quantity: Math.min(quantity, getSettings().max_quantity) } : item))
                         .filter((item) => item.quantity > 0),
                 ),
             removePhotos: (photoIds) => setItems((current) => current.filter((item) => !photoIds.includes(item.photoId))),

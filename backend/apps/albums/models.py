@@ -1,6 +1,7 @@
 from django.db import models
 
 class Album(models.Model):
+    # The initial types of session. Admins change them in the settings (apps.app_settings).
     EVENT_CHOICES = [
         ("wedding", "Wedding"),
         ("birthday", "Birthday"),
@@ -8,7 +9,7 @@ class Album(models.Model):
     ]
 
     name = models.CharField(max_length=100, unique=True)
-    event = models.CharField(max_length=20, choices=EVENT_CHOICES, unique=False)
+    event = models.CharField(max_length=20, unique=False)
     author = models.CharField(max_length=100, unique=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

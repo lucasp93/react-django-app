@@ -43,7 +43,9 @@
     "myOrders": "Mis pedidos",
     "favorites": "Favoritos",
     "discounts": "Descuentos",
-    "announcements": "Anuncios"
+    "announcements": "Anuncios",
+    "featured": "Destacadas",
+    "settings": "Ajustes"
   },
   "languageSelector": {
     "changeLanguage": "Cambiar idioma",
@@ -238,11 +240,15 @@
     "viewAlbum": "Ver el álbum de {{name}}",
     "maximize": "Ampliar {{name}}",
     "addToCart": "Añadir {{name}} al carrito",
-    "favorite": "Marcar {{name}} como favorita"
+    "favorite": "Marcar {{name}} como favorita",
+    "cover": "Portada del álbum: {{name}}",
+    "isCover": "Portada del álbum",
+    "setCover": "Usar como portada del álbum"
   },
   "photoGrid": {
     "loadError": "No se pudieron cargar las fotos.",
-    "favoritesError": "No se pudieron actualizar tus favoritos."
+    "favoritesError": "No se pudieron actualizar tus favoritos.",
+    "coverError": "No se pudo cambiar la portada del álbum."
   },
   "ordersTable": {
     "order": "Pedido",
@@ -305,7 +311,8 @@
       "admin": "Administrador",
       "editor": "Editor",
       "user": "Usuario"
-    }
+    },
+    "cover": "Portada"
   },
   "imageField": {
     "fromUrl": "Añadir URL",
@@ -334,7 +341,9 @@
     "deleteConfirm_female": "¿Seguro que quieres eliminar esta {{noun}}?",
     "deleteError": "No se pudo eliminar este {{noun}}.",
     "deleteError_female": "No se pudo eliminar esta {{noun}}.",
-    "loadError": "No se pudo cargar la lista de {{title}}."
+    "loadError": "No se pudo cargar la lista de {{title}}.",
+    "updateError": "No se pudo actualizar el {{noun}}.",
+    "updateError_female": "No se pudo actualizar la {{noun}}."
   },
   "adminUsersPage": {
     "title": "Usuarios",
@@ -519,5 +528,59 @@
     "clear": "Limpiar",
     "codeExpires": "válido hasta el {{date}}",
     "codeNeverExpires": "sin vencimiento"
+  },
+  "adminFeaturedPage": {
+    "title": "Fotos destacadas",
+    "summary": "Destacadas: {{selected}}. El carrusel de la página de inicio muestra hasta {{max}}, primero las añadidas más recientemente.",
+    "toggle": "Destacada: {{name}}",
+    "empty": "Todavía no hay fotos de este tipo.",
+    "types": "Tipos de álbum",
+    "loadError": "No se pudieron cargar las fotos.",
+    "saveError": "No se pudo guardar el cambio.",
+    "photoCount_one": "{{count}} foto",
+    "photoCount_other": "{{count}} fotos",
+    "photoCount_many": "{{count}} fotos"
+  },
+  "adminSettingsPage": {
+    "title": "Ajustes",
+    "sections": "Secciones de los ajustes",
+    "tabs": {
+      "orders": "Pedidos",
+      "albums": "Álbumes",
+      "users": "Usuarios",
+      "contact": "Contacto"
+    },
+    "fields": {
+      "max_quantity": "Cantidad máxima de una foto en un pedido",
+      "max_new_codes": "Máximo de códigos de descuento creados a la vez",
+      "currency_symbol": "Símbolo de la moneda",
+      "order_statuses": "Estados de los pedidos",
+      "max_featured_photos": "Máximo de fotos en el carrusel de inicio",
+      "album_types": "Tipos de álbum",
+      "roles": "Roles",
+      "about_me_photo_url": "Foto de Sobre mí (URL)",
+      "contact_phone": "Teléfono",
+      "contact_email": "Correo público",
+      "contact_address": "Dirección",
+      "instagram_url": "Instagram (URL)",
+      "twitter_url": "Twitter (URL)",
+      "linkedin_url": "LinkedIn (URL)"
+    },
+    "statusesHelp": "Solo se pueden cambiar los colores: las ventas y las estadísticas dependen de estos estados.",
+    "albumTypesHelp": "Aparecen en el menú Portafolio y en los formularios de álbum y de contacto. No se puede quitar un tipo con álbumes.",
+    "rolesHelp": "Solo el rol de administrador da acceso a las páginas de administración. No se puede quitar un rol con usuarios.",
+    "value": "Identificador",
+    "name": "Nombre ({{language}})",
+    "add": "Añadir",
+    "remove": "Quitar {{name}}",
+    "saved": "Ajustes guardados.",
+    "saveError": "No se pudieron guardar los ajustes.",
+    "loadError": "No se pudieron cargar los ajustes.",
+    "social": "Redes sociales",
+    "socialHelp": "Enlaces del pie de página y del chatbot. Deja uno vacío para ocultarlo.",
+    "inUse_one": "En uso por {{count}}",
+    "inUse_many": "En uso por {{count}}",
+    "inUse_other": "En uso por {{count}}",
+    "removeConfirm": "¿Quitar «{{name}}»? Se guarda al momento."
   }
 }

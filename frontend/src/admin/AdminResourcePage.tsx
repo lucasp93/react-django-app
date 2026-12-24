@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import IconButton from '@mui/material/IconButton';
 import Paper from '@mui/material/Paper';
+import Switch from '@mui/material/Switch';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -10,16 +11,17 @@ import { DataGrid, GridColDef } from '@mui/x-data-grid';
 import { apiFetch, errorMessage } from '../auth/api';
 import ResourceForm from './ResourceForm';
 import { dataGridLocaleText } from './dataGridLocale';
-import { AdminResourcePageProps, ResourceItem } from '../interfaces/Interfaces';
+import { AdminResourcePageProps, ResourceItem, ResourceToggle } from '../interfaces/Interfaces';
 
 /** Admin page for one model: a create/update form above the list of records. */
-function AdminResourcePage({ title, noun, nounGender = '', endpoint, fields, columns, deleteWarning, loadError, formGridClassName }: AdminResourcePageProps) {
+function AdminResourcePage({ title, noun, nounGender = '', endpoint, fields, columns, deleteWarning, loadError, formGridClassName, toggles = [] }: AdminResourcePageProps) {
     const { t, i18n } = useTranslation();
     const nounOptions = { noun, title: title.toLowerCase(), context: nounGender };
     const [items, setItems] = useState<ResourceItem[]>([]);
     const [loading, setLoading] = useState(true);
     const [editing, setEditing] = useState<ResourceItem | null>(null);
     const [error, setError] = useState('');
+    const [toggling, setToggling] = useState(false);
     // Bumped to refetch the list, and to give the form a clean slate.
     const [listVersion, setListVersion] = useState(0);
     const [formVersion, setFormVersion] = useState(0);
@@ -77,6 +79,42 @@ function AdminResourcePage({ title, noun, nounGender = '', endpoint, fields, col
         }
     };
 
+    const handleToggle = async (item: ResourceItem, field: string, value: boolean) => {
+        setError('');
+        setToggling(true);
+        setItems((current) => current.map((one) => (one.id === item.id ? { ...one, [field]: value } : one)));
+        try {
+            const response = await apiFetch(`${endpoint}${item.id}/`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ [field]: value }),
+            });
+            if (!response.ok) {
+                setError(errorMessage(await response.json().catch(() => null), t('adminResourcePage.updateError', nounOptions)));
+            }
+        } catch {
+            setError(t('common.serverError'));
+        } finally {
+            // Shows what was saved, including other records that changed with it. The form is left as it is.
+            setListVersion((current) => current + 1);
+            setToggling(false);
+        }
+    };
+
+    const withSwitch = (column: GridColDef, toggle?: ResourceToggle): GridColDef => (toggle ? {
+        ...column,
+        renderCell: ({ row, tabIndex }) => (
+            <Switch
+                size="small"
+                checked={Boolean(row[column.field])}
+                // While a record is in the form, saving it would undo a change made here.
+                disabled={toggling || Boolean(editing) || (toggle.lockedWhenOn && Boolean(row[column.field]))}
+                onChange={(e) => handleToggle(row, column.field, e.target.checked)}
+                slotProps={{ input: { 'aria-label': `${column.headerName}: ${row.name}`, tabIndex } }}
+            />
+        ),
+    } : column);
+
     const actionsColumn: GridColDef<ResourceItem> = {
         field: 'actions',
         headerName: t('adminResourcePage.actions'),
@@ -122,7 +160,7 @@ function AdminResourcePage({ title, noun, nounGender = '', endpoint, fields, col
             <Paper className="h-120 w-full overflow-hidden rounded-lg shadow-md">
                 <DataGrid
                     rows={items}
-                    columns={[...columns, actionsColumn]}
+                    columns={[...columns.map((column) => withSwitch(column, toggles.find(({ field }) => field === column.field))), actionsColumn]}
                     loading={loading}
                     pageSizeOptions={[5, 10, 25]}
                     initialState={{ pagination: { paginationModel: { pageSize: 10 } } }}

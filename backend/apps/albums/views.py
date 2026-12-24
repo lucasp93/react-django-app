@@ -1,13 +1,48 @@
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework.response import Response
 from rest_framework import status, viewsets
+from ..schema import ADMIN_ERRORS, NO_CONTENT, NOT_FOUND, OPTIONAL_TOKEN, invalid
 from ..users.permissions import IsAdminRoleOrReadOnly
 from ..albums.models import Album
 from ..albums.serializers import AlbumFilterSerializer, AlbumSerializer
 
+@extend_schema_view(
+    list=extend_schema(
+        summary="List albums",
+        description="Returns every album, without its photos. Filter by `event` to get only weddings, birthdays or family sessions. No account is needed.",
+        auth=OPTIONAL_TOKEN,
+        parameters=[OpenApiParameter("event", description="An album type of the settings, such as `wedding`.")],
+    ),
+    retrieve=extend_schema(
+        summary="Get an album",
+        description="Returns the name, event, author and dates of one album. To get its photos, use `GET /api/photos/?album_id=<id>`. No account is needed.",
+        auth=OPTIONAL_TOKEN, responses={200: AlbumSerializer, 404: NOT_FOUND}
+    ),
+    create=extend_schema(
+        summary="Create an album (admin)",
+        description="Adds an album for one of the album types of the settings, such as `wedding`. The name must not be used by another album. Photos are added afterwards with `POST /api/photos/`.",
+        responses={201: AlbumSerializer, 400: invalid(), **ADMIN_ERRORS}
+    ),
+    update=extend_schema(
+        summary="Replace an album (admin)",
+        description="Updates an album with all its data: `name`, `event` and `author` are required. To send only what changes, use PATCH.",
+        responses={200: AlbumSerializer, 400: invalid(), 404: NOT_FOUND, **ADMIN_ERRORS},
+    ),
+    partial_update=extend_schema(
+        summary="Change an album (admin)",
+        description="Updates only the fields that are sent, for example just the `name`.",
+        responses={200: AlbumSerializer, 400: invalid(), 404: NOT_FOUND, **ADMIN_ERRORS},
+    ),
+    destroy=extend_schema(
+        summary="Delete an album and its photos (admin)",
+        description="Permanently deletes the album and every photo in it, which also removes them from the users' favorites. Orders already placed keep their copy of each photo's name, image and price.",
+        responses={204: NO_CONTENT, 404: NOT_FOUND, **ADMIN_ERRORS},
+    ),
+)
 class AlbumViewSet(viewsets.ModelViewSet):
     """
-    Album standard actions
+    Anyone can see the albums; only admins can create, change and delete them.
     """
 
     permission_classes = [IsAdminRoleOrReadOnly]

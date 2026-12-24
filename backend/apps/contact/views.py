@@ -2,12 +2,15 @@ import logging
 
 from django.conf import settings
 from django.core.mail import EmailMessage
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from ..app_settings.models import AppSettings
+from ..schema import NO_CONTENT, TOO_MANY, detail, invalid
 from .serializers import ContactSerializer
 
 logger = logging.getLogger(__name__)
@@ -24,6 +27,18 @@ class ContactView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "contact"
 
+    @extend_schema(
+        summary="Send a message to the photographer",
+        description="The contact form: emails the message and the session details to the photographer, who can reply directly to the sender. Limited to 10 messages per hour from each address.",
+        request=ContactSerializer,
+        responses={
+            204: NO_CONTENT,
+            400: invalid(),
+            429: TOO_MANY,
+            502: detail("The email could not be sent."),
+            503: detail("The contact form is not configured."),
+        },
+    )
     def post(self, request):
         serializer = ContactSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -36,7 +51,7 @@ class ContactView(APIView):
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
 
-        event = dict(ContactSerializer.EVENT_CHOICES)[data["event"]]
+        event = "Other" if data["event"] == "other" else AppSettings.load().label("album_types", data["event"])
         email = EmailMessage(
             subject=f"New contact: {data['name']} ({event})",
             body="\n".join([

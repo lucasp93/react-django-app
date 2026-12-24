@@ -7,6 +7,10 @@ import settings from '../../project.inlang/settings.json';
 import type { AnnouncementType, Language, MenuOption, NavPage, OrderStatus } from '../interfaces/Interfaces';
 
 // Constants shared by the app. Texts for users are not here: they are in src/locale.
+//
+// Those marked "Setting" are changed by admins in /admin/settings and saved in the database. Here they
+// are only for reference, and what shows if the settings cannot be loaded: read them from
+// src/settings/settingsStore.ts, not from here.
 
 // ── Languages ─────────────────────────────────────────────────────────────────────────────────
 
@@ -45,11 +49,8 @@ export const NAV_PAGES: NavPage[] = [
     {
         label: 'navBar.portfolio',
         path: '/portfolio',
-        items: [
-            { label: 'events.wedding', path: '/portfolio/wedding' },
-            { label: 'events.birthday', path: '/portfolio/birthday' },
-            { label: 'events.family', path: '/portfolio/family' }
-        ]
+        // One per album type of the settings: NavBar adds them.
+        items: []
     },
     {
         label: 'navBar.info',
@@ -72,10 +73,12 @@ export const ADMIN_MENU_OPTIONS: MenuOption[] = [
     { label: 'navBar.users', path: '/admin/users' },
     { label: 'navBar.albums', path: '/admin/albums' },
     { label: 'navBar.photos', path: '/admin/photos' },
+    { label: 'navBar.featured', path: '/admin/featured' },
     { label: 'navBar.orders', path: '/admin/orders' },
     { label: 'navBar.discounts', path: '/admin/discounts' },
     { label: 'navBar.announcements', path: '/admin/announcements' },
     { label: 'navBar.statistics', path: '/admin/statistics' },
+    { label: 'navBar.settings', path: '/admin/settings' },
 ];
 
 export const CLIENT_MENU_OPTIONS: MenuOption[] = [
@@ -88,9 +91,10 @@ export const NAV_MENU_CLOSE_DELAY_MS = 150;
 
 // ── Cart and orders ───────────────────────────────────────────────────────────────────────────
 
+/** Setting. */
 export const MAX_QUANTITY = 99;
 
-/** Also in backend/apps/orders/pricing.py, for the emails. */
+/** Setting. */
 export const CURRENCY_SYMBOL = '$';
 
 export const CART_STORAGE_KEY = 'cart';
@@ -98,7 +102,7 @@ export const CART_STORAGE_KEY = 'cart';
 // Grey and without underline, lighter on hover.
 export const CART_LINK_CLASS = 'inline-flex items-center whitespace-nowrap text-sm text-gray-600 transition-colors hover:text-gray-400';
 
-/** In the order they are listed and stacked. The colors stay distinct for color-blind people. */
+/** Setting. */
 export const ORDER_STATUSES: { value: OrderStatus; color: string }[] = [
     { value: 'completed', color: '#00b894' },
     { value: 'pending', color: '#f2a600' },
@@ -116,22 +120,34 @@ export const SWIPER_ARROWS_CLASS =
 
 // ── Photos ────────────────────────────────────────────────────────────────────────────────────
 
+/** Setting. */
 export const MAX_FEATURED_PHOTOS = 10;
+
+/** Cards in view in each album of the featured photos page, from the width of the screen in pixels. */
+export const FEATURED_SLIDES_BREAKPOINTS = {
+    0: { slidesPerView: 1, spaceBetween: 16 },
+    600: { slidesPerView: 2, spaceBetween: 16 },
+    900: { slidesPerView: 3, spaceBetween: 20 },
+    1200: { slidesPerView: 4, spaceBetween: 20 },
+    1536: { slidesPerView: 5, spaceBetween: 20 },
+};
 
 // Covers the whole photo, below the buttons in the corner.
 export const PHOTO_COVER_CLASS = 'absolute inset-0 size-full rounded-lg -outline-offset-4 outline-white focus-visible:outline-3';
 
 // ── Admin ─────────────────────────────────────────────────────────────────────────────────────
 
+/** Setting. */
 export const EVENTS = ['wedding', 'birthday', 'family'];
 
+/** Setting. */
 export const ROLES = ['admin', 'editor', 'user'];
 
 /**
- * Columns of the photo form: one on phones; on tablets name, author and album, then featured;
- * on wider screens all four in a row, with featured only as wide as it needs. The image takes a row of its own.
+ * Columns of the photo form: one on phones; on tablets name, author and album, then the checkboxes;
+ * on wider screens all five in a row, with the checkboxes only as wide as they need. The image takes a row of its own.
  */
-export const PHOTO_FORM_GRID = 'md:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_auto]';
+export const PHOTO_FORM_GRID = 'md:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_auto_auto]';
 
 export const DEFAULT_FORM_GRID = 'sm:grid-cols-2 md:grid-cols-3';
 
@@ -164,7 +180,7 @@ export const COMPACT_NUMBER_FORMAT = new Intl.NumberFormat('en', { notation: 'co
 
 // ── Discount codes ────────────────────────────────────────────────────────────────────────────
 
-/** Also MAX_NEW_CODES in backend/apps/discounts/serializers.py, which rejects more. */
+/** Setting. */
 export const MAX_NEW_CODES = 50;
 
 /** Also MAX_EMAIL_MESSAGE_LENGTH in backend/apps/discounts/serializers.py. */
@@ -177,11 +193,25 @@ export const DISCOUNT_STATUSES: { value: 'unused' | 'used'; color: string }[] = 
     { value: 'used', color: '#9aa0a6' },
 ];
 
+// ── Settings ──────────────────────────────────────────────────────────────────────────────────
+
+export const SETTINGS_URL = '/api/settings/';
+export const SETTINGS_USAGE_URL = '/api/settings/usage/';
+
+/** The settings of each tab of /admin/settings. */
+export const SETTINGS_TABS = {
+    orders: ['max_quantity', 'max_new_codes', 'currency_symbol', 'order_statuses'],
+    albums: ['max_featured_photos', 'album_types'],
+    users: ['roles', 'about_me_photo_url'],
+    contact: ['contact_phone', 'contact_email', 'contact_address', 'instagram_url', 'twitter_url', 'linkedin_url'],
+} as const;
+
 // ── Pages ─────────────────────────────────────────────────────────────────────────────────────
 
 export const REGISTER_API_FIELDS = ['username', 'email', 'password'];
 
 // SAMPLE DATA: replace with the photographer's real photo, and the story in src/locale, before publishing.
+/** Setting. */
 export const ABOUT_ME_PHOTO_URL = 'https://picsum.photos/id/125/1200/800.jpg';
 
 // Each step has a title and a text in src/locale, under experiencesPage.
@@ -198,10 +228,20 @@ export const TESTIMONIALS_RATING = '4.8/5';
 
 
 // SAMPLE DATA: replace with the photographer's real contact details before publishing.
+/** Setting. */
 export const CONTACT_PHONE = '+1 555 012 3456';
+/** Setting. */
 export const CONTACT_EMAIL = 'hello@example.com';
+/** Setting. */
 export const CONTACT_ADDRESS = '123 Sample Street, Springfield';
 
+
+/** Setting. */
+export const INSTAGRAM_URL = 'https://www.instagram.com';
+/** Setting. */
+export const TWITTER_URL = 'https://www.twitter.com';
+/** Setting. */
+export const LINKEDIN_URL = 'https://www.linkedin.com';
 
 // ── Chatbot ───────────────────────────────────────────────────────────────────────────────────
 

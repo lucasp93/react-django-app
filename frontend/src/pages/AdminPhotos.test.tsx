@@ -39,6 +39,7 @@ it('creates a photo in the chosen album', async () => {
         url: 'https://example.com/lake.jpg',
         album: '2',
         featured: true,
+        cover: false,
     });
 });
 
@@ -73,4 +74,43 @@ it('does not save a photo from the device until the storage is available', async
     // The form keeps what was typed and chosen.
     expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Lake');
     expect(screen.getByText('lake.jpg')).toBeVisible();
+});
+
+const toggle = (name: string) => screen.getByRole('switch', { name });
+
+it.each([
+    ['Featured: Beach', { featured: true }],
+    ['Cover: Beach', { cover: true }],
+])('changes %s from the list', async (name, body) => {
+    mockApi({ [`PATCH ${LIST}10/`]: {} });
+    const { user } = renderApp(<AdminPhotos />);
+    await screen.findByText('Summer');
+    await user.click(toggle(name));
+    await waitFor(() => expect(requests('GET', LIST)).toHaveLength(2));
+    expect(lastRequest('PATCH').body).toEqual(body);
+});
+
+it('cannot unset the cover, only choose another one', async () => {
+    mockApi({ [`GET ${LIST}`]: [makePhoto({ cover: true })] });
+    renderApp(<AdminPhotos />);
+    await screen.findByText('Summer');
+    expect(toggle('Cover: Beach')).toBeDisabled();
+    expect(toggle('Featured: Beach')).toBeEnabled();
+});
+
+it('locks the switches while a photo is being edited', async () => {
+    const { user } = renderApp(<AdminPhotos />);
+    await screen.findByText('Summer');
+    await user.click(screen.getByRole('button', { name: 'Edit photo 10' }));
+    expect(toggle('Featured: Beach')).toBeDisabled();
+    expect(toggle('Cover: Beach')).toBeDisabled();
+});
+
+it('says when a change in the list cannot be saved', async () => {
+    mockApi({ [`PATCH ${LIST}10/`]: reply(500) });
+    const { user } = renderApp(<AdminPhotos />);
+    await screen.findByText('Summer');
+    await user.click(toggle('Featured: Beach'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not update the photo.');
+    await waitFor(() => expect(toggle('Featured: Beach')).not.toBeChecked());
 });

@@ -12,7 +12,10 @@ export interface Photo {
     album?: number | string;
     name: string;
     author: string;
+    /** Shown in the carousel of the home page. */
     featured: boolean;
+    /** The picture of its album. */
+    cover: boolean;
     url: string;
     /** Whether the logged-in user marked it as favorite. */
     is_favorite?: boolean;
@@ -151,6 +154,8 @@ export type Translate = TFunction;
 
 /** An option of the user menu. Its label is a translation key. */
 export interface MenuOption {
+    /** Shown as it is, instead of translating `label`. */
+    text?: string;
     label: string;
     path: string;
 }
@@ -259,7 +264,15 @@ export interface ResourceFormProps {
     centeredActions?: boolean;
 }
 
+/** A yes/no field that can be changed in the list, without opening the form. */
+export interface ResourceToggle {
+    field: string;
+    /** For a value that can only be moved to another record, such as the cover of an album. */
+    lockedWhenOn?: boolean;
+}
+
 export interface AdminResourcePageProps {
+    toggles?: ResourceToggle[];
     /** Plural heading, such as "Albums". */
     title: string;
     /** Singular name used in the form and in messages, such as "album". */
@@ -317,6 +330,8 @@ export interface PhotoGalleryItemProps {
     onAddToCart?: () => void;
     /** Shown below the name, over the photo. */
     author?: string;
+    /** The choice of the album cover, for admins. */
+    cover?: { active: boolean; disabled: boolean; onToggle: () => void };
 }
 
 export interface PhotoGridProps {
@@ -325,6 +340,8 @@ export interface PhotoGridProps {
     emptyMessage: string;
     /** Drop a photo from the grid once it is no longer a favorite. */
     favoritesOnly?: boolean;
+    /** Lets an admin choose the cover of the album. */
+    canSetCover?: boolean;
     /** Content above the photos. */
     header?: ReactNode;
 }
@@ -400,4 +417,51 @@ export interface PeriodFilterProps {
     months: Statistics['months'];
     value: StatisticsPeriod;
     onChange: (period: StatisticsPeriod) => void;
+}
+
+export interface LabeledOption {
+    /** What is saved in albums or users. */
+    value: string;
+    labels: { en: string; es: string };
+}
+
+/** The values that admins change in /admin/settings, as GET /api/settings/ sends them. */
+export interface AppSettings {
+    max_new_codes: number;
+    currency_symbol: string;
+    order_statuses: { value: OrderStatus; color: string }[];
+    max_quantity: number;
+    max_featured_photos: number;
+    album_types: LabeledOption[];
+    roles: LabeledOption[];
+    about_me_photo_url: string;
+    contact_phone: string;
+    contact_email: string;
+    contact_address: string;
+    instagram_url: string;
+    twitter_url: string;
+    linkedin_url: string;
+}
+
+/** How many albums have each type, and how many users each role. */
+export interface SettingsUsage {
+    album_types: Record<string, number>;
+    roles: Record<string, number>;
+}
+
+export type SettingsTab = 'orders' | 'albums' | 'users' | 'contact';
+
+export interface OptionsEditorProps {
+    title: string;
+    help: string;
+    options: LabeledOption[];
+    /** Values that cannot be removed. */
+    fixed?: string[];
+    /** The values in the database: their identifier cannot change. */
+    saved: string[];
+    /** How many records use each value. A used one cannot be removed. */
+    used: Record<string, number>;
+    /** Removes one that is in the database. */
+    onRemove: (value: string) => void;
+    onChange: (options: LabeledOption[]) => void;
 }

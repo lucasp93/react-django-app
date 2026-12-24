@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "django_filters",
     "rest_framework",
     "rest_framework.authtoken",
+    "drf_spectacular",
     "corsheaders",
     #"rest_framework_simplejwt",
     "apps.users",
@@ -55,6 +56,7 @@ INSTALLED_APPS = [
     "apps.orders",
     "apps.chat",
     "apps.discounts",
+    "apps.app_settings",
 ]
 
 AUTH_USER_MODEL = "users.User"
@@ -63,6 +65,7 @@ REST_FRAMEWORK = {
     # Rate limits identify clients by the address of their connection. Never by
     # X-Forwarded-For, which the client can write. See "Client addresses" in the README.
     "NUM_PROXIES": 0,
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "apps.users.authentication.ExpiringTokenAuthentication",
     ],
@@ -77,6 +80,25 @@ REST_FRAMEWORK = {
         "password_reset": "10/hour",
         "password_reset_account": "5/hour",
     },
+}
+
+# API documentation: /api/schema/, /api/docs/ (Swagger UI) and /api/redoc/.
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Photography Portfolio API",
+    "DESCRIPTION": (
+        "REST API of the photographer's website.\n\n"
+        "To try the endpoints that need an account, get a token from `POST /api/auth/login/`, "
+        "press **Authorize** and enter `Token <token>`."
+    ),
+    "VERSION": "0.1.0",
+    # The documentation does not list itself, and opens without a session, even with an expired token.
+    "SERVE_INCLUDE_SCHEMA": False,
+    "SERVE_AUTHENTICATION": [],
+    # Groups the endpoints by the part of the path after /api.
+    "SCHEMA_PATH_PREFIX": r"/api",
+    # Separate models for what is sent and what is received.
+    "COMPONENT_SPLIT_REQUEST": True,
+    "SWAGGER_UI_SETTINGS": {"persistAuthorization": True},
 }
 
 # Every password login goes through this backend, which applies the lockout.
@@ -203,23 +225,6 @@ PASSWORD_RESET_TIMEOUT = 60 * 60
 
 # The photographer's inbox: where contact form messages are delivered.
 CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "")
-# Also shown by the chatbot. They default to the sample details of the contact page, which are
-# CONTACT_PHONE and CONTACT_ADDRESS in frontend/src/constants/app.constant.ts: keep them equal.
-CONTACT_PHONE = os.getenv("CONTACT_PHONE") or "+1 555 012 3456"
-CONTACT_ADDRESS = os.getenv("CONTACT_ADDRESS") or "123 Sample Street, Springfield"
-# Social networks, linked by the chatbot. They default to the ones in the footer of the website
-# (frontend/src/components/AppFooter.tsx): keep them equal. Set a variable to "-" to leave one out.
-SOCIAL_LINKS = {
-    name: url
-    for name, url in {
-        "Instagram": os.getenv("SOCIAL_INSTAGRAM_URL") or "https://www.instagram.com",
-        "Twitter": os.getenv("SOCIAL_TWITTER_URL") or "https://www.twitter.com",
-        "LinkedIn": os.getenv("SOCIAL_LINKEDIN_URL") or "https://www.linkedin.com",
-    }.items()
-    if url != "-"
-}
-
-
 def _env_list(name, default):
     """A comma separated environment variable, without blanks."""
     return [item.strip() for item in (os.getenv(name) or default).split(",") if item.strip()]

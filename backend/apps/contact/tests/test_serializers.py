@@ -4,11 +4,11 @@ from datetime import date
 
 import pytest
 
-from apps.albums.models import Album
 from apps.contact.serializers import ContactSerializer
 
 VALID = {"name": "Ann Client", "email": "ann@example.com", "event": "wedding", "message": "Hello!"}
 
+pytestmark = pytest.mark.django_db
 
 def test_minimum_data():
     serializer = ContactSerializer(data=VALID)
@@ -25,10 +25,6 @@ def test_optional_fields():
 
 def test_phone_can_be_blank():
     assert ContactSerializer(data={**VALID, "phone": ""}).is_valid()
-
-
-def test_offers_every_album_event_and_other():
-    assert ContactSerializer.EVENT_CHOICES == [*Album.EVENT_CHOICES, ("other", "Other")]
 
 
 @pytest.mark.parametrize("event", ["wedding", "birthday", "family", "other"])

@@ -21,7 +21,7 @@ const USER_FIELDS = userFields(t);
 const USER_COLUMNS = userColumns(t);
 const ALBUM_FIELDS = albumFields(t);
 const ALBUM_COLUMNS = albumColumns(t);
-const EVENT_OPTIONS = eventOptions(t);
+const EVENT_OPTIONS = eventOptions();
 
 const summary = (fields: FieldConfig[]) =>
     fields.map(({ name, type = 'text', required = false }) => [name, type, required]);
@@ -37,7 +37,7 @@ it('offers the events of the API', () => {
 
 it('translates the labels to the chosen language', async () => {
     await i18n.changeLanguage('es');
-    expect(eventOptions(t).map(({ label }) => label)).toEqual(['Boda', 'Cumpleaños', 'Familia']);
+    expect(eventOptions().map(({ label }) => label)).toEqual(['Boda', 'Cumpleaños', 'Familia']);
     expect(userFields(t)[0].label).toBe('Usuario');
     expect(albumColumns(t).map(({ headerName }) => headerName)).toEqual(['ID', 'Nombre', 'Evento', 'Autor', 'Creado']);
 });
@@ -84,13 +84,14 @@ describe('photos', () => {
             ['author', 'text', true],
             ['album', 'select', true],
             ['featured', 'checkbox', false],
+            ['cover', 'checkbox', false],
             ['url', 'image', true],
         ]);
         expect(fields[2].options).toBe(OPTIONS);
     });
 
     it('lists its columns', () => {
-        expect(names(photoColumns(t, OPTIONS))).toEqual(['id', 'name', 'author', 'album', 'featured', 'url', 'created_at']);
+        expect(names(photoColumns(t, OPTIONS))).toEqual(['id', 'name', 'author', 'album', 'featured', 'cover', 'url', 'created_at']);
     });
 
     it.each([[1, 'Summer'], [9, 9]])('shows album %s as %s', (id, shown) => {

@@ -32,6 +32,7 @@ export const makePhoto = (fields: Partial<Photo> = {}): Photo => ({
     name: 'Beach',
     author: 'Ann',
     featured: false,
+    cover: false,
     url: 'https://example.com/beach.jpg',
     is_favorite: false,
     ...fields,

@@ -1,3 +1,4 @@
+from apps.app_settings.models import AppSettings
 from apps.chat.knowledge import build_system_instruction, escape_markdown
 
 
@@ -6,14 +7,15 @@ def test_escapes_what_would_break_a_link_or_table():
 
 
 def test_lists_prices_contact_pages_albums_and_photos(db, settings, make_album, make_photo):
-    settings.CONTACT_PHONE = "+1 555 000"
-    settings.CONTACT_ADDRESS = "1 Main St"
+    AppSettings.objects.update_or_create(
+        pk=1, defaults={"contact_phone": "+1 555 000", "contact_address": "1 Main St"}
+    )
     album = make_album(name="Beach [Day]", event="wedding")
     make_photo(name="Sunset", album=album, featured=True)
     text = build_system_instruction()
     assert "- 4x6 in: $3.00" in text
     assert "- Phone: +1 555 000" in text
-    assert "- Email: photographer@example.com" in text
+    assert "- Email: hello@example.com" in text
     assert "- Studio: 1 Main St" in text
     assert "[Contact](/contact)" in text
     assert f"[Beach \\[Day\\]](/albums/{album.id}) (event: wedding)" in text
@@ -37,7 +39,9 @@ def test_limits_the_photos(db, settings, make_photo):
 
 
 def test_lists_the_social_networks_as_links(db, settings):
-    settings.SOCIAL_LINKS = {"Instagram": "https://www.instagram.com/studio"}
+    AppSettings.objects.update_or_create(
+        pk=1, defaults={"instagram_url": "https://www.instagram.com/studio", "twitter_url": ""}
+    )
     text = build_system_instruction()
     assert "- Instagram: [Instagram](https://www.instagram.com/studio)" in text
     assert "Twitter" not in text

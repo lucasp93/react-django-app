@@ -15,6 +15,7 @@ function AdminPhotos() {
             endpoint="/api/photos/"
             fields={photoFields(t, options)}
             columns={photoColumns(t, options)}
+            toggles={[{ field: 'featured' }, { field: 'cover', lockedWhenOn: true }]}
             loadError={error}
             formGridClassName={PHOTO_FORM_GRID}
         />

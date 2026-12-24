@@ -14,7 +14,7 @@ def test_serializes_every_field(make_photo):
     photo = make_photo(name="Beach", featured=True)
     data = PhotoSerializer(photo).data
     assert set(data) == {
-        "id", "name", "author", "featured", "url", "album", "is_favorite", "created_at", "updated_at",
+        "id", "name", "author", "featured", "cover", "url", "album", "is_favorite", "created_at", "updated_at",
     }
     assert (data["id"], data["name"], data["featured"], data["album"]) == (photo.pk, "Beach", True, photo.album.pk)
 

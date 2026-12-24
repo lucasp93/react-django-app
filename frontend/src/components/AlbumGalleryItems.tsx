@@ -12,7 +12,7 @@ function AlbumGalleryItems({ album }: { album: Album }) {
     useEffect(() => {
         fetch(`/api/photos/?album_id=${album.id}`)
             .then((response) => (response.ok ? response.json() : []))
-            .then((photos: Photo[]) => setCover(photos.find((photo) => photo.featured) ?? photos[0]))
+            .then((photos: Photo[]) => setCover(photos.find((photo) => photo.cover) ?? photos[0]))
             .catch(() => setCover(undefined)); // The card shows its placeholder.
     }, [album.id]);
 
